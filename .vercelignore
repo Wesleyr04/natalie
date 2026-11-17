@@ -1,0 +1,7 @@
+tests/
+dev-server.mjs
+.git
+.github
+*.log
+.env*
+

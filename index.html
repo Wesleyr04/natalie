@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://images.unsplash.com data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Nataliê — Decoração de Natal | Coleção Exclusiva</title>
+  <meta name="description" content="Vitrine de decoração natalina da Nataliê: árvores de Natal, enfeites e mesa posta selecionados com sofisticação e acolhimento.">
+  <meta name="theme-color" content="#4A0E17">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Tema aplicado antes da renderização para evitar flash (script externo por causa da CSP). -->
+  <script src="js/theme-init.js"></script>
+
+  <!-- Imagem do Hero com prioridade alta (LCP). -->
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preload" as="image" fetchpriority="high"
+        imagesrcset="https://images.unsplash.com/photo-1545622783-b3e021430fee?w=828&auto=format&fit=crop&q=80 828w,
+                     https://images.unsplash.com/photo-1545622783-b3e021430fee?w=1280&auto=format&fit=crop&q=80 1280w,
+                     https://images.unsplash.com/photo-1545622783-b3e021430fee?w=1920&auto=format&fit=crop&q=80 1920w,
+                     https://images.unsplash.com/photo-1545622783-b3e021430fee?w=2560&auto=format&fit=crop&q=80 2560w"
+        imagesizes="100vw">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Barra superior de transparência -->
+  <div class="demo-bar" role="note">
+    <p class="container">
+      <strong>Nataliê Coleção Especial:</strong> produtos físicos para celebrar encontros inesquecíveis.
+    </p>
+  </div>
+
+  <header class="site-header" id="topo">
+    <div class="container site-header__main">
+      <button class="icon-btn site-header__menu" type="button" aria-expanded="false" aria-controls="primary-nav" data-action="toggle-menu" aria-label="Abrir menu de navegação">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--menu-bars"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--menu-close" hidden><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <span class="sr-only">Abrir menu</span>
+      </button>
+
+      <a class="logo" href="#topo" aria-label="Nataliê — início">
+        <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2l3.2 9.3H29l-7.9 5.8 3 9.3L16 20.6l-8.1 5.8 3-9.3L3 11.3h9.8z"/>
+        </svg>
+        <span class="logo__text">Nataliê<span class="logo__sub">Decoração de Natal</span></span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal">
+        <ul class="primary-nav__list">
+          <li><a href="#topo">Início</a></li>
+          <li><a href="#produtos" data-category="todos">Todos os Produtos</a></li>
+          <li><a href="#produtos" data-category="arvores">Árvores de Natal</a></li>
+          <li><a href="#produtos" data-category="enfeites">Enfeites e Decoração</a></li>
+          <li><a href="#produtos" data-category="mesa-posta">Mesa Posta</a></li>
+          <li><button type="button" class="nav-link-btn" data-action="open-legal" data-legal-section="sobre">Sobre a Loja</button></li>
+          <li><a href="#confianca">Nossos Compromissos</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <form class="search" role="search" data-search-form action="#produtos">
+        <label class="sr-only" for="search-input">Pesquisar produtos</label>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="icon search__icon"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search__input" id="search-input" name="q" type="search" placeholder="Pesquisar decoração…" autocomplete="off" maxlength="60" enterkeyhint="search">
+      </form>
+
+      <div class="site-header__actions">
+        <button class="icon-btn" type="button" data-action="toggle-theme" aria-pressed="false" aria-label="Alternar tema de cores">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span class="sr-only">Alternar tema escuro</span>
+        </button>
+        <button class="icon-btn bag-btn" type="button" data-action="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog" aria-label="Abrir sacola de compras">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="bag-btn__count" data-cart-count aria-hidden="true">0</span>
+          <span class="sr-only" data-cart-count-label>Sacola, 0 itens</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="countdown-bar">
+      <div class="container countdown" role="timer" aria-label="Contagem regressiva para o Natal">
+        <span class="countdown__label" data-countdown-label>Faltam para o Natal</span>
+        <ol class="countdown__units" data-countdown-units>
+          <li><span class="countdown__value" data-unit="days">--</span><span class="countdown__name">dias</span></li>
+          <li><span class="countdown__value" data-unit="hours">--</span><span class="countdown__name">h</span></li>
+          <li><span class="countdown__value" data-unit="minutes">--</span><span class="countdown__name">min</span></li>
+          <li><span class="countdown__value" data-unit="seconds">--</span><span class="countdown__name">s</span></li>
+        </ol>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero__media">
+        <img
+          src="https://images.unsplash.com/photo-1545622783-b3e021430fee?w=1280&auto=format&fit=crop&q=80"
+          srcset="https://images.unsplash.com/photo-1545622783-b3e021430fee?w=828&auto=format&fit=crop&q=80 828w,
+                  https://images.unsplash.com/photo-1545622783-b3e021430fee?w=1280&auto=format&fit=crop&q=80 1280w,
+                  https://images.unsplash.com/photo-1545622783-b3e021430fee?w=1920&auto=format&fit=crop&q=80 1920w,
+                  https://images.unsplash.com/photo-1545622783-b3e021430fee?w=2560&auto=format&fit=crop&q=80 2560w"
+          sizes="100vw"
+          width="2560" height="1713"
+          alt="Família decorando uma árvore de Natal em uma sala aconchegante"
+          fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero__snow" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <p class="eyebrow">Coleção de Natal</p>
+        <h1 class="hero__title" id="hero-title">A casa pronta para os encontros mais bonitos do ano</h1>
+        <p class="hero__text">Árvores, enfeites e peças de mesa posta selecionadas para criar um Natal elegante e acolhedor — do primeiro ornamento à ceia.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold btn--lg" href="#produtos">Garantir Minha Decoração</a>
+          <button type="button" class="btn btn--ghost-light btn--lg" data-action="open-legal" data-legal-section="compromissos">Conheça nossos compromissos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section class="section products" id="produtos" aria-labelledby="produtos-title">
+      <div class="container">
+        <header class="section__header">
+          <p class="eyebrow eyebrow--dark">Vitrine</p>
+          <h2 class="section__title" id="produtos-title">Decoração para cada canto da casa</h2>
+          <p class="section__lead">Filtre por categoria ou pesquise pelo nome do produto.</p>
+        </header>
+
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filtrar por categoria" data-filters></div>
+          <p class="toolbar__status" data-results-status aria-live="polite"></p>
+        </div>
+
+        <ul class="product-grid" data-product-grid aria-label="Produtos da loja"></ul>
+
+        <div class="empty-state" data-products-empty hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--xl"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <p class="empty-state__title">Nenhum produto encontrado</p>
+          <p class="empty-state__text" data-products-empty-text>Tente outro termo ou categoria.</p>
+          <button class="btn btn--outline" type="button" data-action="clear-filters">Limpar filtros</button>
+        </div>
+
+        <p class="fineprint">Clique em qualquer produto para visualizar detalhes, dimensões e materiais completos.</p>
+      </div>
+    </section>
+
+    <!-- CONFIANÇA & COMPROMISSOS -->
+    <section class="section trust" id="confianca" aria-labelledby="confianca-title">
+      <div class="container">
+        <header class="section__header section__header--center">
+          <p class="eyebrow eyebrow--gold">Transparência</p>
+          <h2 class="section__title" id="confianca-title">Nossos 5 Compromissos</h2>
+          <p class="section__lead">Pilares fundamentais que orientam toda a nossa experiência de compra.</p>
+        </header>
+        <ul class="trust-grid">
+          <li class="trust-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--lg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <h3 class="trust-card__title">Informações Claras</h3>
+            <p>Descrições precisas, fotos fiéis e especificações técnicas sem dados fictícios ou exageros.</p>
+          </li>
+          <li class="trust-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--lg"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+            <h3 class="trust-card__title">Condições Transparentes</h3>
+            <p>Preços claros em moeda nacional (BRL), simulação de frete transparente e parcelamento objetivo.</p>
+          </li>
+          <li class="trust-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--lg"><circle cx="12" cy="12" r="10"/><polygon points="12 8 8 12 12 16 12 8"/></svg>
+            <h3 class="trust-card__title">Navegação Fluida</h3>
+            <p>Interface leve, veloz e acessível em smartphones, tablets e computadores, sem armadilhas visuais.</p>
+          </li>
+          <li class="trust-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--lg"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+            <h3 class="trust-card__title">Cuidado na Entrega</h3>
+            <p>Atenção rigorosa ao acondicionamento seguro de cada peça para que ela chegue impecável ao seu lar.</p>
+          </li>
+          <li class="trust-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--lg"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h3 class="trust-card__title">Compra Confiável</h3>
+            <p>Respeito integral ao Código de Defesa do Consumidor e à Lei Geral de Proteção de Dados (LGPD).</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="site-footer" id="contato">
+    <div class="container site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="logo logo--light" href="#topo" aria-label="Nataliê — voltar ao topo">
+          <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.2 9.3H29l-7.9 5.8 3 9.3L16 20.6l-8.1 5.8 3-9.3L3 11.3h9.8z"/></svg>
+          <span class="logo__text">Nataliê<span class="logo__sub">Decoração de Natal</span></span>
+        </a>
+        <p>A Nataliê nasceu para tornar o Natal ainda mais especial. Elementos decorativos selecionados para celebrar encontros e transformar ambientes.</p>
+      </div>
+
+      <nav class="site-footer__col" aria-labelledby="footer-inst">
+        <h2 class="site-footer__heading" id="footer-inst">Institucional</h2>
+        <ul>
+          <li><button type="button" class="footer-link-btn" data-action="open-legal" data-legal-section="sobre">Sobre a loja</button></li>
+          <li><button type="button" class="footer-link-btn" data-action="open-legal" data-legal-section="compromissos">Nossos compromissos</button></li>
+          <li><a href="#produtos">Produtos (Catálogo)</a></li>
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-labelledby="footer-pol">
+        <h2 class="site-footer__heading" id="footer-pol">Políticas &amp; Legal</h2>
+        <ul>
+          <li><button type="button" class="footer-link-btn" data-action="open-legal" data-legal-section="privacidade">Política de privacidade (LGPD)</button></li>
+          <li><button type="button" class="footer-link-btn" data-action="open-legal" data-legal-section="trocas">Trocas e devoluções (CDC)</button></li>
+          <li><button type="button" class="footer-link-btn" data-action="open-legal" data-legal-section="termos">Termos de uso</button></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">Contato &amp; Atendimento</h2>
+        <address class="footer-address">
+          <ul>
+            <li>E-mail: <span class="legal-badge">[PENDENTE: E-mail de Atendimento]</span></li>
+            <li>Telefone: <span class="legal-badge">[PENDENTE: Telefone de Atendimento]</span></li>
+            <li>CNPJ: <span class="legal-badge">[PENDENTE: Informar CNPJ]</span></li>
+            <li>Horário: Seg. a Sex. das 9h às 18h</li>
+          </ul>
+        </address>
+        <h2 class="site-footer__heading site-footer__heading--spaced">Redes sociais</h2>
+        <ul class="social" aria-label="Redes sociais da Nataliê">
+          <li><span class="social__item" title="Instagram da Nataliê">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+            <span class="sr-only">Instagram</span></span></li>
+          <li><span class="social__item" title="Facebook da Nataliê">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>
+            <span class="sr-only">Facebook</span></span></li>
+          <li><span class="social__item" title="Pinterest da Nataliê">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="9"/><path d="M11 8.5c3-1 5 1 4.2 3.6-.6 2-2.6 2.5-3.6 1.3M11.8 11 9.5 20"/></svg>
+            <span class="sr-only">Pinterest</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container site-footer__payments">
+      <h2 class="site-footer__heading">Formas de pagamento previstas</h2>
+      <ul class="pay-list" aria-label="Formas de pagamento previstas">
+        <li class="pay-badge">Pix à vista</li>
+        <li class="pay-badge">Cartão de crédito</li>
+        <li class="pay-badge">Boleto bancário</li>
+      </ul>
+      <p class="site-footer__note">Pagamentos protegidos e processados sob protocolo seguro.</p>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="container">© <span data-current-year>2026</span> Nataliê. Todos os direitos reservados. Razão Social: <span class="legal-badge">[PENDENTE: Informar Razão Social]</span>.</p>
+    </div>
+  </footer>
+
+  <!-- SACOLA (DRAWER NATIVO) -->
+  <dialog class="drawer" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="drawer__panel">
+      <header class="drawer__header">
+        <h2 class="drawer__title" id="cart-title">Sua sacola <span class="drawer__count" data-cart-heading-count></span></h2>
+        <button class="icon-btn" type="button" data-action="close-cart" aria-label="Fechar sacola">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span class="sr-only">Fechar sacola</span>
+        </button>
+      </header>
+
+      <div class="drawer__body">
+        <div class="empty-state empty-state--compact" data-cart-empty>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--xl"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <p class="empty-state__title">Sua sacola está vazia</p>
+          <p class="empty-state__text">Explore o catálogo e escolha suas peças favoritas.</p>
+          <button class="btn btn--primary" type="button" data-action="continue-shopping">Ver produtos</button>
+        </div>
+
+        <p class="alert alert--warning" data-cart-unavailable hidden>Há itens indisponíveis na sacola. Remova-os para continuar.</p>
+        <ul class="cart-lines" data-cart-lines aria-label="Itens na sacola"></ul>
+
+        <!-- MÓDULO DESACOPLADO DE FRETE POR CEP -->
+        <section class="shipping" aria-labelledby="shipping-title">
+          <h3 class="shipping__title" id="shipping-title">Calcular frete e prazo</h3>
+          <form class="shipping__form" data-shipping-form novalidate>
+            <div class="shipping__input-group">
+              <label class="sr-only" for="cep-input">CEP de entrega</label>
+              <input class="input" id="cep-input" name="cep" type="text" inputmode="numeric" autocomplete="postal-code"
+                     placeholder="00000-000" maxlength="9" aria-describedby="cep-help cep-error" data-cep-input>
+              <button class="btn btn--outline" type="submit" data-shipping-submit>Calcular</button>
+            </div>
+
+            <!-- Campos opcionais expansíveis para Número e Complemento -->
+            <details class="shipping__details-toggle">
+              <summary class="shipping__details-summary">Adicionar número e complemento (opcional)</summary>
+              <div class="shipping__details-fields">
+                <div>
+                  <label class="sr-only" for="cep-number">Número residencial</label>
+                  <input class="input input--sm" id="cep-number" type="text" placeholder="Número" maxlength="10" data-cep-number>
+                </div>
+                <div>
+                  <label class="sr-only" for="cep-complement">Complemento</label>
+                  <input class="input input--sm" id="cep-complement" type="text" placeholder="Complemento (Apto, Bloco)" maxlength="40" data-cep-complement>
+                </div>
+              </div>
+            </details>
+          </form>
+          <p class="field-help" id="cep-help">Digite seu CEP para consultar as opções de entrega.</p>
+          <p class="field-error" id="cep-error" data-cep-error role="alert"></p>
+          <fieldset class="shipping__result" data-shipping-result hidden>
+            <legend class="shipping__region" data-shipping-region></legend>
+            <div data-shipping-options></div>
+          </fieldset>
+        </section>
+      </div>
+
+      <footer class="drawer__footer" data-cart-footer>
+        <dl class="summary">
+          <div class="summary__row"><dt>Subtotal</dt><dd data-summary-subtotal>R$ 0,00</dd></div>
+          <div class="summary__row summary__row--savings" data-summary-savings-row hidden><dt>Economia aplicada</dt><dd data-summary-savings></dd></div>
+          <div class="summary__row"><dt>Frete</dt><dd data-summary-shipping>Consulte o CEP</dd></div>
+          <div class="summary__row summary__row--total"><dt>Total</dt><dd data-summary-total>R$ 0,00</dd></div>
+        </dl>
+        <button class="btn btn--primary btn--block btn--lg" type="button" data-action="checkout">Finalizar pedido</button>
+        <button class="btn btn--link btn--block" type="button" data-action="continue-shopping">Continuar comprando</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- MODAL DE VISUALIZAÇÃO DETALHADA DO PRODUTO (PDP / MODAL EXPANDIDO) -->
+  <dialog class="modal modal--pdp" id="pdp-dialog" aria-labelledby="pdp-title">
+    <div class="pdp__panel">
+      <button class="icon-btn pdp__close" type="button" data-action="close-pdp" aria-label="Fechar detalhes do produto">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="pdp__layout">
+        <!-- Coluna da Galeria -->
+        <div class="pdp__media-col">
+          <div class="pdp__main-wrapper">
+            <img class="pdp__main-img" data-pdp-main-img width="960" height="720" alt="">
+            <span class="badge badge--discount pdp__badge" data-pdp-discount hidden></span>
+            <span class="badge badge--muted pdp__badge pdp__badge--right" data-pdp-unavailable hidden>Indisponível</span>
+          </div>
+          <!-- Miniaturas (renderizadas apenas se houver mais de uma foto real) -->
+          <div class="pdp__thumbs" data-pdp-thumbs hidden></div>
+        </div>
+
+        <!-- Coluna de Informações e Compra -->
+        <div class="pdp__info-col">
+          <button type="button" class="pdp__back-link" data-action="close-pdp">← Voltar para o catálogo</button>
+          <p class="pdp__category" data-pdp-category></p>
+          <h2 class="pdp__title" id="pdp-title" data-pdp-title></h2>
+          
+          <div class="price pdp__price-box">
+            <span class="price__old pdp__old-price" data-pdp-old-price hidden></span>
+            <span class="price__current pdp__current-price" data-pdp-current-price></span>
+            <span class="price__installments pdp__installments" data-pdp-installments></span>
+          </div>
+
+          <div class="pdp__desc-wrapper">
+            <h3 class="pdp__section-title">Descrição</h3>
+            <p class="pdp__desc" data-pdp-desc></p>
+          </div>
+
+          <!-- Especificações Técnicas (renderização condicional estrita de dados reais) -->
+          <div class="pdp__specs" data-pdp-specs hidden>
+            <h3 class="pdp__section-title">Especificações Técnicas</h3>
+            <dl class="pdp__spec-list">
+              <div class="pdp__spec-row" data-spec-row="dimensions" hidden>
+                <dt>Dimensões:</dt>
+                <dd data-spec-val="dimensions"></dd>
+              </div>
+              <div class="pdp__spec-row" data-spec-row="materials" hidden>
+                <dt>Materiais:</dt>
+                <dd data-spec-val="materials"></dd>
+              </div>
+              <div class="pdp__spec-row" data-spec-row="colors" hidden>
+                <dt>Cores:</dt>
+                <dd data-spec-val="colors"></dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Controles de Compra -->
+          <div class="pdp__purchase">
+            <div class="pdp__qty-block">
+              <label class="pdp__qty-label" for="pdp-qty-field">Quantidade:</label>
+              <div class="qty" role="group" aria-label="Seletor de quantidade">
+                <button class="qty__btn" type="button" data-pdp-qty-dec aria-label="Diminuir quantidade"><span aria-hidden="true">−</span></button>
+                <input class="qty__input" id="pdp-qty-field" type="text" inputmode="numeric" maxlength="2" data-pdp-qty-input value="1">
+                <button class="qty__btn" type="button" data-pdp-qty-inc aria-label="Aumentar quantidade"><span aria-hidden="true">+</span></button>
+              </div>
+            </div>
+
+            <button class="btn btn--primary btn--block btn--lg pdp__add-btn" type="button" data-pdp-add-btn>
+              <span class="btn__label">Adicionar à Sacola</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL DE PÁGINAS INSTITUCIONAIS E POLÍTICAS LEGAIS -->
+  <dialog class="modal modal--legal" id="legal-dialog" aria-labelledby="legal-title">
+    <div class="legal__panel">
+      <header class="legal__header">
+        <div>
+          <h2 class="legal__title" id="legal-title" data-legal-title></h2>
+          <p class="legal__subtitle" data-legal-subtitle></p>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-legal" aria-label="Fechar janela">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="legal__body" data-legal-body></div>
+      <footer class="legal__footer">
+        <button class="btn btn--primary" type="button" data-action="close-legal">Fechar</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- CHECKOUT DEMONSTRATIVO -->
+  <dialog class="modal" id="checkout-dialog" aria-labelledby="checkout-title">
+    <div class="modal__panel">
+      <h2 class="modal__title" id="checkout-title">Resumo do Pedido</h2>
+      <p>Esta é uma vitrine demonstrativa. <strong>Nenhum pedido externo foi faturado e nenhuma cobrança foi realizada.</strong></p>
+      <p>Resumo do rascunho de pedido registrado nesta sessão:</p>
+      <dl class="summary summary--modal">
+        <div class="summary__row"><dt>Itens selecionados</dt><dd data-checkout-items></dd></div>
+        <div class="summary__row summary__row--total"><dt>Total</dt><dd data-checkout-total></dd></div>
+        <div class="summary__row"><dt>Código de referência</dt><dd><code data-checkout-ref></code></dd></div>
+      </dl>
+      <p class="muted small">A referência é mantida para garantir a idempotência da solicitação, prevenindo duplicações em futuras integrações.</p>
+      <form method="dialog" class="modal__actions">
+        <button class="btn btn--primary" value="close">Entendi</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Notificações (Toasts) -->
+  <div class="toast-region" data-toast-region role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- TEMPLATES REUTILIZÁVEIS -->
+  <template id="tpl-filter">
+    <button class="chip" type="button" aria-pressed="false"></button>
+  </template>
+
+  <template id="tpl-product-card">
+    <li class="product-card">
+      <article class="product-card__inner">
+        <div class="product-card__media" tabindex="0" role="button" aria-label="Ver detalhes do produto">
+          <img class="product-card__img" width="720" height="540" loading="lazy" decoding="async" alt="">
+          <span class="badge badge--discount" data-field="discount" hidden></span>
+          <span class="badge badge--muted" data-field="unavailable" hidden>Indisponível</span>
+          <span class="product-card__zoom-hint">Ver detalhes</span>
+        </div>
+        <div class="product-card__body">
+          <p class="product-card__category" data-field="category"></p>
+          <h3 class="product-card__name" data-field="name" tabindex="0" role="button"></h3>
+          <p class="product-card__desc" data-field="description"></p>
+          <div class="price">
+            <span class="price__old" data-field="old-price" hidden></span>
+            <span class="price__current" data-field="price"></span>
+            <span class="price__installments" data-field="installments"></span>
+          </div>
+          <button class="btn btn--primary btn--block product-card__cta" type="button" data-action="add-to-cart">
+            <span class="btn__label">Adicionar à Sacola</span>
+          </button>
+        </div>
+      </article>
+    </li>
+  </template>
+
+  <template id="tpl-cart-line">
+    <li class="cart-line">
+      <img class="cart-line__img" width="96" height="96" alt="" loading="lazy" decoding="async">
+      <div class="cart-line__info">
+        <p class="cart-line__name" data-field="name"></p>
+        <p class="cart-line__unit" data-field="unit"></p>
+        <p class="cart-line__warning" data-field="unavailable" hidden>Indisponível no momento</p>
+        <div class="qty" role="group" aria-label="Quantidade do item">
+          <button class="qty__btn" type="button" data-action="qty-decrease"><span aria-hidden="true">−</span><span class="sr-only">Diminuir</span></button>
+          <input class="qty__input" type="text" inputmode="numeric" maxlength="2" data-field="qty">
+          <button class="qty__btn" type="button" data-action="qty-increase"><span aria-hidden="true">+</span><span class="sr-only">Aumentar</span></button>
+        </div>
+      </div>
+      <div class="cart-line__side">
+        <p class="cart-line__total" data-field="line-total"></p>
+        <button class="btn btn--link btn--small" type="button" data-action="remove-item">Remover</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="tpl-shipping-option">
+    <label class="ship-option">
+      <input type="radio" name="shipping-option">
+      <span class="ship-option__label" data-field="label"></span>
+      <span class="ship-option__days" data-field="days"></span>
+      <span class="ship-option__price" data-field="price"></span>
+    </label>
+  </template>
+
+  <noscript>
+    <p class="noscript">Esta vitrine precisa de JavaScript habilitado para exibir o catálogo e a sacola.</p>
+  </noscript>
+</body>
+</html>
