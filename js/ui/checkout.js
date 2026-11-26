@@ -11,7 +11,6 @@
  */
 import { qs, qsa, setText } from './dom.js';
 import { formatBRL } from '../domain/money.js';
-import { generateQrSvg, buildQrCodeDataUrl } from '../domain/qrcode.js';
 
 /**
  * Validação de dígitos verificadores de CPF.
@@ -601,37 +600,24 @@ export function initCheckout(deps) {
 
       const pix = pixData.pix;
 
-      // Exibe os dados do Pix com resiliência total contra imagens vazias ou corrompidas
+      // Exibe os dados do Pix
       const copyPaste = String(pix.copyPaste || pix.pixCopyPaste || '').trim();
       pixCopyInput.value = copyPaste;
       setText(pixValueText, formatBRL(pix.valueCents));
 
-      const applyPixFallback = () => {
-        if (!pixQrImg) return;
-        pixQrImg.onerror = null;
-        if (copyPaste) {
-          try {
-            const svg = generateQrSvg(copyPaste);
-            pixQrImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-            pixQrImg.removeAttribute('hidden');
-            pixQrImg.style.display = '';
-            return;
-          } catch (err) {
-            console.warn('[Checkout] Falha ao renderizar QR Code SVG local:', err);
-          }
-        }
-        pixQrImg.removeAttribute('src');
-        pixQrImg.style.display = 'none';
-      };
-
-      const qrSrc = buildQrCodeDataUrl(pix.qrCodeBase64 || pix.pixQrCodeBase64);
-      if (qrSrc) {
+      const rawQr = String(pix.qrCodeBase64 || pix.pixQrCodeBase64 || '').trim();
+      if (rawQr && pixQrImg) {
+        const qrSrc = rawQr.startsWith('data:') ? rawQr : `data:image/png;base64,${rawQr}`;
+        pixQrImg.onerror = () => {
+          pixQrImg.removeAttribute('src');
+          pixQrImg.style.display = 'none';
+        };
+        pixQrImg.src = qrSrc;
         pixQrImg.removeAttribute('hidden');
         pixQrImg.style.display = '';
-        pixQrImg.onerror = applyPixFallback;
-        pixQrImg.src = qrSrc;
-      } else {
-        applyPixFallback();
+      } else if (pixQrImg) {
+        pixQrImg.removeAttribute('src');
+        pixQrImg.style.display = 'none';
       }
 
       showView('pix-pending');

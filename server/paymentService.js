@@ -10,6 +10,7 @@
  *   máquina de estados finita e proteção contra confirmação de pedidos cancelados.
  */
 import crypto from 'node:crypto';
+import QRCode from 'qrcode';
 import { ordersRepository } from './ordersRepository.js';
 import { AsaasClient } from './asaasClient.js';
 import { PaguezyClient, normalizePixResponse } from './paguezyClient.js';
@@ -129,26 +130,37 @@ export async function processPixPayment(orderId) {
   } else {
     // 3. Fallback de demonstração e testes locais sem chaves configuradas
     pixCopyPaste = `00020126580014br.gov.bcb.pix0136natalie-sandbox-${order.id}520400005303986540${valueInBrl.toFixed(2)}5802BR5915NATALIE VITRINE6009SAO PAULO62070503***6304ABCD`;
-    pixQrCodeBase64 = Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-        <rect width="200" height="200" fill="#fff"/>
-        <rect x="20" y="20" width="50" height="50" fill="#0B2F1F"/>
-        <rect x="30" y="30" width="30" height="30" fill="#fff"/>
-        <rect x="37" y="37" width="16" height="16" fill="#0B2F1F"/>
-        <rect x="130" y="20" width="50" height="50" fill="#0B2F1F"/>
-        <rect x="140" y="30" width="30" height="30" fill="#fff"/>
-        <rect x="147" y="37" width="16" height="16" fill="#0B2F1F"/>
-        <rect x="20" y="130" width="50" height="50" fill="#0B2F1F"/>
-        <rect x="30" y="140" width="30" height="30" fill="#fff"/>
-        <rect x="37" y="147" width="16" height="16" fill="#0B2F1F"/>
-        <rect x="90" y="30" width="20" height="20" fill="#D4AF37"/>
-        <rect x="90" y="90" width="20" height="20" fill="#4A0E17"/>
-        <rect x="130" y="90" width="30" height="20" fill="#0B2F1F"/>
-        <rect x="90" y="150" width="50" height="30" fill="#0B2F1F"/>
-        <text x="100" y="105" font-size="10" fill="#fff" text-anchor="middle" font-family="sans-serif">NATALIÊ</text>
-      </svg>`
-    ).toString('base64');
+    pixQrCodeBase64 = await QRCode.toDataURL(pixCopyPaste, {
+      errorCorrectionLevel: 'M',
+      margin: 4,
+      width: 280,
+    });
     paguezyPaymentId = paymentId;
+  }
+
+  // Se houver código Copia e Cola mas não houver imagem do QR Code (ou se veio vazia da PagueZy),
+  // gera a imagem real e escaneável no backend via biblioteca oficial QRCode (ISO/IEC 18004).
+  if (pixCopyPaste && !pixQrCodeBase64) {
+    try {
+      pixQrCodeBase64 = await QRCode.toDataURL(pixCopyPaste, {
+        errorCorrectionLevel: 'M',
+        margin: 4,
+        width: 280,
+      });
+    } catch (qrErr) {
+      console.warn('[PaymentService] Falha ao gerar QR Code via QRCode.toDataURL:', qrErr);
+    }
+  }
+
+  // Garante que o retorno contenha a URI completa formatada e nunca duplique o prefixo data:image/png;base64,
+  if (pixQrCodeBase64) {
+    if (pixQrCodeBase64.startsWith('data:')) {
+      while (pixQrCodeBase64.startsWith('data:image/png;base64,data:image/')) {
+        pixQrCodeBase64 = pixQrCodeBase64.slice('data:image/png;base64,'.length);
+      }
+    } else {
+      pixQrCodeBase64 = `data:image/png;base64,${pixQrCodeBase64}`;
+    }
   }
 
   const updatedOrder = await ordersRepository.update(order.id, {

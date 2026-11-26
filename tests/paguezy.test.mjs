@@ -16,7 +16,6 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
 import { PaguezyClient, normalizePixResponse, PaguezyApiError } from '../server/paguezyClient.js';
-import { generateQrSvg, buildQrCodeDataUrl } from '../js/domain/qrcode.js';
 import { ordersRepository } from '../server/ordersRepository.js';
 import { createOrder } from '../server/orderService.js';
 import { processPixPayment, processPaguezyWebhook } from '../server/paymentService.js';
@@ -225,23 +224,51 @@ test('normalizePixResponse: normaliza paymentUrl, separa QR Code e rejeita respo
   assert.equal(normNoImg.copyPaste, '0002012658...');
 });
 
-test('QRCode Domain: geração de SVG autocontido e formatação de Data URL para Pix EMV', () => {
-  const sampleEmv = '00020126580014br.gov.bcb.pix0136natalie-sandbox-NTL-20261126-D3P91F520400005303986540749.905802BR5915NATALIE VITRINE6009SAO PAULO62070503***6304ABCD';
+test('Backend QRCode: quando a PagueZy retorna apenas pix_copy_paste sem qr_code_base64, gera data:image/png;base64, válido', async () => {
+  const originalKey = process.env.PAGUEZY_API_KEY;
+  const originalSecret = process.env.PAGUEZY_API_SECRET;
+  process.env.PAGUEZY_API_KEY = 'pk_test_mock_123';
+  process.env.PAGUEZY_API_SECRET = 'sk_test_mock_456';
 
-  // 1. generateQrSvg gera SVG válido e autocontido
-  const svg = generateQrSvg(sampleEmv);
-  assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
-  assert.ok(svg.includes('</svg>'));
-  assert.ok(svg.includes('shape-rendering="crispEdges"'));
-  assert.ok(svg.length > 500, 'SVG deve conter os caminhos dos módulos');
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify({
+      id: 'tx_pz_no_qr_img',
+      status: 'pending',
+      amount: 1500,
+      pix: {
+        copy_paste: '00020126580014br.gov.bcb.pix0136natalie-mock-key52040000530398654015.005802BR5915NATALIE6009SAO PAULO62070503***6304ABCD',
+        // qr_code_base64 propositalmente omitido
+      },
+    }),
+  });
 
-  // 2. buildQrCodeDataUrl: formatação segura e sem duplicação de prefixo
-  assert.equal(buildQrCodeDataUrl(''), '');
-  assert.equal(buildQrCodeDataUrl(null), '');
-  assert.equal(buildQrCodeDataUrl(undefined), '');
-  assert.equal(buildQrCodeDataUrl('data:image/png;base64,iVBORw...'), 'data:image/png;base64,iVBORw...');
-  assert.equal(buildQrCodeDataUrl('data:image/svg+xml;charset=utf-8,...'), 'data:image/svg+xml;charset=utf-8,...');
-  assert.equal(buildQrCodeDataUrl('iVBORw0KGgoAAAANSUhEUg=='), 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==');
+  try {
+    const targetProduct = PRODUCTS.find((p) => p.available);
+    const order = await createOrder({
+      items: [{ productId: targetProduct.id, quantity: 1 }],
+      customer: { name: 'Cliente Sem Imagem', email: 'cliente.semimg@exemplo.com', cpfCnpj: '52998224725', phone: '11999998888' },
+      shippingAddress: { postalCode: '01310100', street: 'Av Paulista', number: '100', city: 'São Paulo', state: 'SP' },
+    });
+
+    const result = await processPixPayment(order.id);
+
+    assert.ok(result.pix);
+    assert.equal(result.pix.copyPaste, '00020126580014br.gov.bcb.pix0136natalie-mock-key52040000530398654015.005802BR5915NATALIE6009SAO PAULO62070503***6304ABCD');
+    // Garante que o backend gerou uma imagem válida começando com data:image/png;base64,
+    assert.ok(result.pix.qrCodeBase64.startsWith('data:image/png;base64,'));
+    assert.ok(result.pix.qrCodeBase64.length > 100);
+    // Garante que não há duplicação do prefixo
+    assert.equal(result.pix.qrCodeBase64.indexOf('data:image/png;base64,data:'), -1);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey) process.env.PAGUEZY_API_KEY = originalKey;
+    else delete process.env.PAGUEZY_API_KEY;
+    if (originalSecret) process.env.PAGUEZY_API_SECRET = originalSecret;
+    else delete process.env.PAGUEZY_API_SECRET;
+  }
 });
 
 test('PaymentService: geração de cobrança Pix e gravação de paguezyPaymentId', async () => {
