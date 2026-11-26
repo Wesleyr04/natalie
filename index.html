@@ -35,7 +35,7 @@
   <!-- Barra superior de transparência -->
   <div class="demo-bar" role="note">
     <p class="container">
-      <strong>Nataliê Coleção Especial:</strong> produtos físicos para celebrar encontros inesquecíveis.
+      <strong>Nataliê Coleção Especial:</strong> peças e decorações selecionadas para celebrar encontros inesquecíveis.
     </p>
   </div>
 
@@ -47,7 +47,7 @@
         <span class="sr-only">Abrir menu</span>
       </button>
 
-      <a class="logo" href="#topo" aria-label="Nataliê — início">
+      <a class="logo" href="#topo" aria-label="Nataliê — início" data-action="go-home">
         <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
           <path d="M16 2l3.2 9.3H29l-7.9 5.8 3 9.3L16 20.6l-8.1 5.8 3-9.3L3 11.3h9.8z"/>
         </svg>
@@ -56,11 +56,12 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal">
         <ul class="primary-nav__list">
-          <li><a href="#topo">Início</a></li>
+          <li><a href="#topo" data-action="go-home">Início</a></li>
           <li><a href="#produtos" data-category="todos">Todos os Produtos</a></li>
           <li><a href="#produtos" data-category="arvores">Árvores de Natal</a></li>
+          <li><a href="#produtos" data-category="guirlandas">Guirlandas</a></li>
+          <li><a href="#produtos" data-category="iluminacao">Iluminação LED</a></li>
           <li><a href="#produtos" data-category="enfeites">Enfeites e Decoração</a></li>
-          <li><a href="#produtos" data-category="mesa-posta">Mesa Posta</a></li>
           <li><button type="button" class="nav-link-btn" data-action="open-legal" data-legal-section="sobre">Sobre a Loja</button></li>
           <li><a href="#confianca">Nossos Compromissos</a></li>
           <li><a href="#contato">Contato</a></li>
@@ -119,7 +120,7 @@
       <div class="container hero__content">
         <p class="eyebrow">Coleção de Natal</p>
         <h1 class="hero__title" id="hero-title">A casa pronta para os encontros mais bonitos do ano</h1>
-        <p class="hero__text">Árvores, enfeites e peças de mesa posta selecionadas para criar um Natal elegante e acolhedor — do primeiro ornamento à ceia.</p>
+        <p class="hero__text">Árvores, guirlandas, iluminação e enfeites selecionados para criar um Natal elegante e acolhedor — do primeiro detalhe à celebração.</p>
         <div class="hero__actions">
           <a class="btn btn--gold btn--lg" href="#produtos">Garantir Minha Decoração</a>
           <button type="button" class="btn btn--ghost-light btn--lg" data-action="open-legal" data-legal-section="compromissos">Conheça nossos compromissos</button>
@@ -197,7 +198,7 @@
   <footer class="site-footer" id="contato">
     <div class="container site-footer__grid">
       <div class="site-footer__brand">
-        <a class="logo logo--light" href="#topo" aria-label="Nataliê — voltar ao topo">
+        <a class="logo logo--light" href="#topo" aria-label="Nataliê — voltar ao topo" data-action="go-home">
           <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.2 9.3H29l-7.9 5.8 3 9.3L16 20.6l-8.1 5.8 3-9.3L3 11.3h9.8z"/></svg>
           <span class="logo__text">Nataliê<span class="logo__sub">Decoração de Natal</span></span>
         </a>
@@ -321,8 +322,9 @@
 
       <footer class="drawer__footer" data-cart-footer>
         <dl class="summary">
-          <div class="summary__row"><dt>Subtotal</dt><dd data-summary-subtotal>R$ 0,00</dd></div>
-          <div class="summary__row summary__row--savings" data-summary-savings-row hidden><dt>Economia aplicada</dt><dd data-summary-savings></dd></div>
+          <div class="summary__row summary__row--original" data-summary-original-row hidden><dt>Produtos (valor original)</dt><dd data-summary-original>R$ 0,00</dd></div>
+          <div class="summary__row summary__row--savings" data-summary-savings-row hidden><dt>Desconto em ofertas</dt><dd data-summary-savings></dd></div>
+          <div class="summary__row"><dt data-summary-subtotal-label>Subtotal dos itens</dt><dd data-summary-subtotal>R$ 0,00</dd></div>
           <div class="summary__row"><dt>Frete</dt><dd data-summary-shipping>Consulte o CEP</dd></div>
           <div class="summary__row summary__row--total"><dt>Total</dt><dd data-summary-total>R$ 0,00</dd></div>
         </dl>
@@ -364,8 +366,9 @@
           </div>
 
           <div class="pdp__desc-wrapper">
-            <h3 class="pdp__section-title">Descrição</h3>
+            <h3 class="pdp__section-title">Visão Geral &amp; Detalhes</h3>
             <p class="pdp__desc" data-pdp-desc></p>
+            <div class="pdp__overview" data-pdp-overview hidden></div>
           </div>
 
           <!-- Especificações Técnicas (renderização condicional estrita de dados reais) -->
@@ -383,6 +386,14 @@
               <div class="pdp__spec-row" data-spec-row="colors" hidden>
                 <dt>Cores:</dt>
                 <dd data-spec-val="colors"></dd>
+              </div>
+              <div class="pdp__spec-row" data-spec-row="package" hidden>
+                <dt>Conteúdo da Embalagem:</dt>
+                <dd data-spec-val="package"></dd>
+              </div>
+              <div class="pdp__spec-row" data-spec-row="usage" hidden>
+                <dt>Recomendações e Cuidados:</dt>
+                <dd data-spec-val="usage"></dd>
               </div>
             </dl>
           </div>
@@ -426,26 +437,376 @@
     </div>
   </dialog>
 
-  <!-- CHECKOUT DEMONSTRATIVO -->
-  <dialog class="modal" id="checkout-dialog" aria-labelledby="checkout-title">
-    <div class="modal__panel">
-      <h2 class="modal__title" id="checkout-title">Resumo do Pedido</h2>
-      <p>Esta é uma vitrine demonstrativa. <strong>Nenhum pedido externo foi faturado e nenhuma cobrança foi realizada.</strong></p>
-      <p>Resumo do rascunho de pedido registrado nesta sessão:</p>
-      <dl class="summary summary--modal">
-        <div class="summary__row"><dt>Itens selecionados</dt><dd data-checkout-items></dd></div>
-        <div class="summary__row summary__row--total"><dt>Total</dt><dd data-checkout-total></dd></div>
-        <div class="summary__row"><dt>Código de referência</dt><dd><code data-checkout-ref></code></dd></div>
-      </dl>
-      <p class="muted small">A referência é mantida para garantir a idempotência da solicitação, prevenindo duplicações em futuras integrações.</p>
-      <form method="dialog" class="modal__actions">
-        <button class="btn btn--primary" value="close">Entendi</button>
-      </form>
+  <!-- CHECKOUT TRANSPARENTE — ASAAS GATEWAY -->
+  <dialog class="modal modal--checkout" id="checkout-dialog" aria-labelledby="checkout-title" aria-modal="true">
+    <div class="checkout__panel">
+      <!-- Botão Fechar -->
+      <button type="button" class="checkout__close btn-icon" data-action="close-checkout" aria-label="Fechar checkout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Cabeçalho do Checkout -->
+      <header class="checkout__header">
+        <div class="checkout__header-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Ambiente Seguro • PagueZy Gateway</span>
+        </div>
+        <h2 class="checkout__title" id="checkout-title">Finalizar Pedido</h2>
+        <p class="checkout__subtitle">Preencha seus dados para entrega e escolha como prefere pagar.</p>
+      </header>
+
+      <!-- Mensagem Global de Erro -->
+      <div class="checkout__alert checkout__alert--error" data-checkout-error hidden role="alert" aria-live="assertive"></div>
+
+      <!-- VIEW 1: FORMULÁRIO DE CHECKOUT (DADOS + PAGAMENTO + RESUMO) -->
+      <div class="checkout__view" data-checkout-view="form">
+        <form class="checkout__form" id="checkout-form" novalidate>
+          <div class="checkout__layout">
+            <!-- COLUNA PRINCIPAL: DADOS E PAGAMENTO -->
+            <div class="checkout__main-col">
+              <!-- Seção 1: Dados Pessoais -->
+              <section class="checkout__section" aria-labelledby="sec-customer-title">
+                <h3 class="checkout__section-title" id="sec-customer-title">
+                  <span class="checkout__step-num">1</span> Seus Dados
+                </h3>
+                <div class="checkout__fields-grid">
+                  <div class="form-field form-field--span2">
+                    <label for="checkout-name" class="form-label">Nome Completo</label>
+                    <input type="text" id="checkout-name" name="name" class="form-input" placeholder="Ex: Maria da Silva" required autocomplete="name" />
+                    <span class="field-error" data-error-for="name"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-cpf" class="form-label">CPF (apenas números)</label>
+                    <input type="text" id="checkout-cpf" name="cpf" class="form-input" placeholder="000.000.000-00" maxlength="14" required inputmode="numeric" />
+                    <span class="field-error" data-error-for="cpf"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-phone" class="form-label">WhatsApp / Telefone</label>
+                    <input type="tel" id="checkout-phone" name="phone" class="form-input" placeholder="(11) 99999-9999" maxlength="15" required autocomplete="tel" inputmode="tel" />
+                    <span class="field-error" data-error-for="phone"></span>
+                  </div>
+                  <div class="form-field form-field--span2">
+                    <label for="checkout-email" class="form-label">E-mail para confirmação</label>
+                    <input type="email" id="checkout-email" name="email" class="form-input" placeholder="seuemail@exemplo.com" required autocomplete="email" />
+                    <span class="field-error" data-error-for="email"></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Seção 2: Endereço de Entrega -->
+              <section class="checkout__section" aria-labelledby="sec-address-title">
+                <h3 class="checkout__section-title" id="sec-address-title">
+                  <span class="checkout__step-num">2</span> Endereço de Entrega
+                </h3>
+                <div class="checkout__fields-grid">
+                  <div class="form-field">
+                    <label for="checkout-cep" class="form-label">CEP</label>
+                    <div class="input-with-button">
+                      <input type="text" id="checkout-cep" name="postalCode" class="form-input" placeholder="00000-000" maxlength="9" required inputmode="numeric" />
+                      <button type="button" class="btn btn--outline btn--sm" data-action="search-cep" title="Buscar CEP">Buscar</button>
+                    </div>
+                    <span class="field-error" data-error-for="postalCode"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-number" class="form-label">Número</label>
+                    <input type="text" id="checkout-number" name="number" class="form-input" placeholder="Ex: 150" required />
+                    <span class="field-error" data-error-for="number"></span>
+                  </div>
+                  <div class="form-field form-field--span2">
+                    <label for="checkout-street" class="form-label">Rua / Logradouro</label>
+                    <input type="text" id="checkout-street" name="street" class="form-input" placeholder="Ex: Rua das Flores" required />
+                    <span class="field-error" data-error-for="street"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-complement" class="form-label">Complemento (opcional)</label>
+                    <input type="text" id="checkout-complement" name="complement" class="form-input" placeholder="Apto, Bloco..." />
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-neighborhood" class="form-label">Bairro</label>
+                    <input type="text" id="checkout-neighborhood" name="neighborhood" class="form-input" placeholder="Bairro" required />
+                    <span class="field-error" data-error-for="neighborhood"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-city" class="form-label">Cidade</label>
+                    <input type="text" id="checkout-city" name="city" class="form-input" placeholder="Cidade" required />
+                    <span class="field-error" data-error-for="city"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="checkout-state" class="form-label">Estado (UF)</label>
+                    <input type="text" id="checkout-state" name="state" class="form-input" placeholder="SP" maxlength="2" required />
+                    <span class="field-error" data-error-for="state"></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Seção 3: Forma de Pagamento -->
+              <section class="checkout__section" aria-labelledby="sec-payment-title">
+                <h3 class="checkout__section-title" id="sec-payment-title">
+                  <span class="checkout__step-num">3</span> Forma de Pagamento
+                </h3>
+
+                <!-- Seletor de Abas Pix vs Cartão -->
+                <div class="payment-tabs" role="tablist" aria-label="Métodos de Pagamento">
+                  <button type="button" class="payment-tab is-active" role="tab" id="tab-pix" aria-selected="true" aria-controls="panel-pix" data-payment-method="pix">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <span>Pix (Instantâneo)</span>
+                  </button>
+                  <button type="button" class="payment-tab payment-tab--disabled" role="tab" id="tab-card" aria-selected="false" aria-controls="panel-card" data-payment-method="card" title="Pagamento por cartão em processo de homologação PCI DSS">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                      <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <span>Cartão de Crédito</span>
+                    <span class="pci-badge">Homologação PCI</span>
+                  </button>
+                </div>
+
+                <!-- Painel Pix -->
+                <div class="payment-panel is-active" id="panel-pix" role="tabpanel" aria-labelledby="tab-pix" data-panel-method="pix">
+                  <div class="pix-info-box">
+                    <div class="pix-info-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div>
+                      <strong>Aprovação em segundos via Banco Central</strong>
+                      <p class="small muted">Após clicar no botão abaixo, geraremos um QR Code exclusivo e o código Copia e Cola para pagamento no app do seu banco.</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn--primary btn--block checkout__submit-btn" data-action="submit-pix">
+                    <span>Gerar Chave e QR Code Pix</span>
+                  </button>
+                </div>
+
+                <!-- Painel Cartão de Crédito (Suspenso por Auditoria PCI DSS) -->
+                <div class="payment-panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card" data-panel-method="card" hidden>
+                  <div class="card-pci-notice">
+                    <div class="notice-icon">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      </svg>
+                    </div>
+                    <div class="notice-body">
+                      <h4 class="notice-title">Captura por Cartão em Homologação PCI DSS</h4>
+                      <p class="small">
+                        Em estrita observância à política de segurança e privacidade (PCI DSS SAQ D), a captura direta de dados de cartão de crédito no servidor foi desabilitada preventivamente até a homologação de tokenização client-side pelo gateway Asaas.
+                      </p>
+                      <p class="small">
+                        <strong>Recomendação de Pagamento:</strong> O pagamento via <strong>Pix</strong> está 100% ativo, aprovado instantaneamente e com segurança bancária direta.
+                      </p>
+                      <button type="button" class="btn btn--primary btn--sm" data-action="switch-to-pix" style="margin-top: 0.75rem;">
+                        Pagar via Pix (Recomendado)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- COLUNA LATERAL: RESUMO DA COMPRA -->
+            <aside class="checkout__summary-col" aria-label="Resumo do pedido no checkout">
+              <div class="checkout__summary-card">
+                <h3 class="checkout__summary-title">Resumo do Pedido</h3>
+                
+                <div class="checkout__summary-items" data-checkout-summary-items>
+                  <!-- Itens da sacola inseridos via JavaScript -->
+                </div>
+
+                <div class="checkout__summary-divider"></div>
+
+                <div class="checkout__summary-calc">
+                  <div class="summary__row">
+                    <span>Subtotal</span>
+                    <strong data-checkout-summary-subtotal>R$ 0,00</strong>
+                  </div>
+                  <div class="summary__row">
+                    <span>Frete</span>
+                    <span data-checkout-summary-shipping>Consulte</span>
+                  </div>
+                  <div class="summary__row summary__row--total">
+                    <span>Total</span>
+                    <strong class="checkout__summary-grand-total" data-checkout-summary-total>R$ 0,00</strong>
+                  </div>
+                </div>
+
+                <div class="checkout__security-badges">
+                  <div class="sec-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Criptografia 256-bit TLS</span>
+                  </div>
+                  <div class="sec-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                      <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    <span>Conformidade PCI-DSS</span>
+                  </div>
+                  <div class="sec-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 14 14"></polyline>
+                    </svg>
+                    <span>Entrega rápida para o Natal</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </div>
+
+      <!-- VIEW 2: COBRANÇA PIX GERADA (QR CODE + COPIA E COLA + POLLING) -->
+      <div class="checkout__view" data-checkout-view="pix-pending" hidden>
+        <div class="pix-payment-box">
+          <div class="pix-status-banner">
+            <span class="pulsing-dot"></span>
+            <strong>Aguardando confirmação do pagamento…</strong>
+          </div>
+          <p class="pix-instruction">Abra o aplicativo do seu banco, escolha <strong>Pagar via Pix</strong> e aponte a câmera para o QR Code ou cole o código Copia e Cola:</p>
+
+          <div class="pix-qr-container">
+            <img class="pix-qr-image" data-pix-qr-image alt="QR Code Pix para pagamento" src="" />
+            <div class="pix-val-highlight">
+              <span>Valor do Pix:</span>
+              <strong data-pix-value>R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="pix-copy-section">
+            <label for="pix-copy-paste-input" class="pix-copy-label">Código Pix Copia e Cola:</label>
+            <div class="pix-copy-field">
+              <input type="text" id="pix-copy-paste-input" data-pix-copy-input readonly class="form-input pix-copy-input" />
+              <button type="button" class="btn btn--primary" data-action="copy-pix" aria-label="Copiar código Pix">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span data-copy-pix-label>Copiar Código</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pix-actions">
+            <button type="button" class="btn btn--outline" data-action="check-pix-status">
+              <span>Já paguei / Verificar agora</span>
+            </button>
+            <button type="button" class="btn btn--subtle" data-action="back-to-form">
+              <span>Alterar forma de pagamento</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: TELA DE CONFIRMAÇÃO DE SUCESSO -->
+      <div class="checkout__view" data-checkout-view="success" hidden>
+        <div class="checkout__success-box">
+          <div class="success-icon-badge">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h3 class="success-title">Pedido Confirmado!</h3>
+          <p class="success-lead">Que alegria! Seu pagamento foi aprovado e a magia do Natal Nataliê já começou.</p>
+
+          <div class="success-details-card">
+            <div class="success-detail-row">
+              <span class="detail-label">Número do Pedido:</span>
+              <strong class="detail-val"><code data-success-order-id>NTL-00000</code></strong>
+            </div>
+            <div class="success-detail-row">
+              <span class="detail-label">Destinatário:</span>
+              <span class="detail-val" data-success-customer-name>Cliente</span>
+            </div>
+            <div class="success-detail-row">
+              <span class="detail-label">Forma de Pagamento:</span>
+              <span class="detail-val" data-success-payment-method>Pix</span>
+            </div>
+            <div class="success-detail-row">
+              <span class="detail-label">Valor Total Pago:</span>
+              <strong class="detail-val" data-success-total>R$ 0,00</strong>
+            </div>
+          </div>
+
+          <p class="success-notice">
+            Enviamos os detalhes da sua compra e o código de rastreamento para o seu e-mail assim que o envio for despachado.
+          </p>
+
+          <button type="button" class="btn btn--primary btn--lg" data-action="finish-checkout">
+            <span>Concluir e Voltar à Loja</span>
+          </button>
+        </div>
+      </div>
     </div>
   </dialog>
 
   <!-- Notificações (Toasts) -->
   <div class="toast-region" data-toast-region role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- WIDGET DE ATENDIMENTO VIRTUAL DETERMINÍSTICO (CHATBOT) -->
+  <aside class="chatbot" data-chatbot-widget aria-label="Atendimento virtual Nataliê">
+    <!-- Janela de Chat (Painel flutuante de atendimento) -->
+    <div class="chatbot__window" data-chatbot-window role="region" aria-label="Janela de atendimento virtual" hidden>
+      <!-- Cabeçalho -->
+      <header class="chatbot__header">
+        <div class="chatbot__header-info">
+          <div class="chatbot__avatar-wrapper">
+            <span class="chatbot__avatar-icon" aria-hidden="true">🎄</span>
+            <span class="chatbot__status-dot" aria-hidden="true" title="Atendimento online"></span>
+          </div>
+          <div>
+            <h2 class="chatbot__title">Nataliê — Atendimento</h2>
+            <p class="chatbot__status-text">Assistente Virtual • Respostas Rápidas</p>
+          </div>
+        </div>
+        <div class="chatbot__header-actions">
+          <button class="icon-btn icon-btn--sm" type="button" data-action="chat-reset" aria-label="Reiniciar conversa" title="Reiniciar conversa">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+          </button>
+          <button class="icon-btn icon-btn--sm" type="button" data-action="chat-close" aria-label="Fechar atendimento" title="Fechar atendimento">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Área de Mensagens (Scrollable) -->
+      <div class="chatbot__messages" data-chatbot-messages role="log" aria-live="polite"></div>
+
+      <!-- Área de Opções Interativas (Árvore de Decisão) -->
+      <div class="chatbot__options-area">
+        <p class="chatbot__options-label" id="chatbot-options-label">Selecione uma opção:</p>
+        <div class="chatbot__options" data-chatbot-options role="group" aria-labelledby="chatbot-options-label"></div>
+      </div>
+
+      <!-- Barra de Ações de Rodapé -->
+      <footer class="chatbot__footer" data-chatbot-footer>
+        <button class="btn btn--link btn--small chatbot__back-btn" type="button" data-action="chat-back-root" hidden>
+          <span aria-hidden="true">⬅</span> Voltar ao Menu Principal
+        </button>
+        <button class="btn btn--link btn--small muted" type="button" data-action="chat-close">
+          Minimizar
+        </button>
+      </footer>
+    </div>
+
+    <!-- Botão Flutuante (FAB) -->
+    <button class="chatbot__fab" type="button" data-chatbot-fab aria-expanded="false" aria-controls="chatbot-window" aria-label="Abrir atendimento virtual da Nataliê">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="icon icon--chat-open"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="chatbot__fab-label">Dúvidas?</span>
+      <span class="chatbot__fab-badge" aria-hidden="true"></span>
+    </button>
+  </aside>
 
   <!-- TEMPLATES REUTILIZÁVEIS -->
   <template id="tpl-filter">
@@ -456,11 +817,12 @@
     <li class="product-card">
       <article class="product-card__inner">
         <div class="product-card__media" tabindex="0" role="button" aria-label="Ver detalhes do produto">
-          <img class="product-card__img" width="720" height="540" loading="lazy" decoding="async" alt="">
+          <img class="product-card__img" width="720" height="720" loading="lazy" decoding="async" alt="">
           <span class="badge badge--discount" data-field="discount" hidden></span>
           <span class="badge badge--muted" data-field="unavailable" hidden>Indisponível</span>
           <span class="product-card__zoom-hint">Ver detalhes</span>
         </div>
+        <div class="product-card__gallery" data-field="gallery-thumbs" role="tablist" aria-label="Fotos do produto"></div>
         <div class="product-card__body">
           <p class="product-card__category" data-field="category"></p>
           <h3 class="product-card__name" data-field="name" tabindex="0" role="button"></h3>

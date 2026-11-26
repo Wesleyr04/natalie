@@ -31,11 +31,7 @@
 }
 
 .site-header__main {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  grid-template-areas: "menu logo search actions";
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
+  position: relative;
   min-height: var(--header-h);
   padding-block: var(--space-2);
 }
@@ -51,6 +47,7 @@
   gap: var(--space-2);
   text-decoration: none;
   color: var(--color-text);
+  flex-shrink: 0;
 }
 .logo__mark { width: 30px; height: 30px; fill: var(--color-accent); flex: none; }
 .logo__text {
@@ -78,7 +75,8 @@
 
 /* Navegação principal */
 .primary-nav__list { display: flex; gap: var(--space-1); }
-.primary-nav a {
+.primary-nav a,
+.primary-nav .nav-link-btn {
   display: block;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
@@ -88,21 +86,79 @@
   color: var(--color-text);
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.primary-nav a:hover { background: var(--color-surface-2); color: var(--color-primary); }
-[data-theme="dark"] .primary-nav a:hover { color: var(--color-accent-text); }
+.primary-nav a:hover,
+.primary-nav .nav-link-btn:hover { background: var(--color-surface-2); color: var(--color-primary); }
+[data-theme="dark"] .primary-nav a:hover,
+[data-theme="dark"] .primary-nav .nav-link-btn:hover { color: var(--color-accent-text); }
 
-/* Desktop: navegação visível na linha do header */
-@media (min-width: 1100px) {
+/* Desktop (1024px+): navegação horizontal contínua sem botão hambúrguer */
+@media (min-width: 1024px) {
   .site-header__main {
-    grid-template-columns: auto 1fr minmax(200px, 300px) auto;
-    grid-template-areas: "logo nav search actions";
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    min-height: var(--header-h);
   }
-  .site-header__menu { display: none; }
-  .primary-nav { grid-area: nav; justify-self: center; }
+  .site-header__main .site-header__menu,
+  .site-header__menu {
+    display: none !important;
+  }
+  .logo { flex: 0 0 auto; }
+  .primary-nav {
+    display: block !important;
+    position: static;
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  .primary-nav__list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 4px;
+    margin: 0;
+    padding: 0;
+  }
+  .primary-nav a,
+  .primary-nav .nav-link-btn {
+    padding: 6px 10px;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .search {
+    flex: 0 1 240px;
+    min-width: 160px;
+  }
+  .site-header__actions {
+    flex: 0 0 auto;
+  }
 }
 
-/* Tablet e mobile: navegação em painel */
-@media (max-width: 1099.98px) {
+/* Tablet e Mobile (< 1024px): hambúrguer ativo e navegação em gaveta */
+@media (max-width: 1023.98px) {
+  .site-header__main {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "menu logo actions"
+      "search search search";
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: auto;
+  }
+  .site-header__menu {
+    grid-area: menu;
+    display: inline-grid;
+  }
+  .logo { grid-area: logo; }
+  .search { grid-area: search; }
+  .site-header__actions { grid-area: actions; }
+
   .primary-nav {
     position: absolute;
     left: 0;
@@ -115,6 +171,7 @@
     max-height: calc(100dvh - var(--header-h) - 30px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    z-index: 60;
   }
   .primary-nav.is-open { display: block; }
   .primary-nav__list {
@@ -122,6 +179,7 @@
     max-width: var(--container);
     margin-inline: auto;
     padding: var(--space-3) clamp(1rem, 0.5rem + 2.5vw, 2.5rem) var(--space-4);
+    gap: var(--space-1);
   }
   .primary-nav a,
   .primary-nav .nav-link-btn {
@@ -131,20 +189,15 @@
   }
 }
 
-/* Mobile: busca ocupa uma linha inteira */
-@media (max-width: 719.98px) {
+/* Tablet (720px a 1023.98px): busca alinhada em linha única */
+@media (min-width: 720px) and (max-width: 1023.98px) {
   .site-header__main {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas:
-      "menu logo actions"
-      "search search search";
-    min-height: auto;
-    padding-block: var(--space-2) var(--space-3);
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas: "menu logo search actions";
   }
-  .logo__text { font-size: 1.3rem; }
-  .logo__mark { width: 26px; height: 26px; }
 }
 
+/* Telas muito pequenas */
 @media (max-width: 359.98px) {
   .logo__sub { display: none; }
 }
@@ -325,8 +378,24 @@
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.25rem 2rem;
+  }
 }
 
 .fineprint {

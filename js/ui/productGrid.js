@@ -35,9 +35,23 @@ function createCard(product, categoryLabel, installmentRules) {
   li.dataset.productId = product.id;
 
   const img = /** @type {HTMLImageElement} */ (qs('img', li));
+  const isLocal =
+    typeof product.imageId === 'string' &&
+    (product.imageId.startsWith('/') ||
+      product.imageId.startsWith('assets/') ||
+      product.imageId.endsWith('.webp') ||
+      product.imageId.endsWith('.png') ||
+      product.imageId.endsWith('.jpg') ||
+      product.imageId.endsWith('.svg'));
+
   img.src = unsplashUrl(product.imageId, 720, 540);
-  img.srcset = IMG_WIDTHS.map((w) => `${unsplashUrl(product.imageId, w, Math.round(w * 0.75))} ${w}w`).join(', ');
-  img.sizes = IMG_SIZES;
+  if (!isLocal) {
+    img.srcset = IMG_WIDTHS.map((w) => `${unsplashUrl(product.imageId, w, Math.round(w * 0.75))} ${w}w`).join(', ');
+    img.sizes = IMG_SIZES;
+  } else {
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+  }
   img.alt = product.imageAlt;
   img.addEventListener('error', () => {
     img.removeAttribute('srcset');
@@ -49,33 +63,124 @@ function createCard(product, categoryLabel, installmentRules) {
   setText(field(li, 'name'), product.name);
   setText(field(li, 'description'), product.description);
 
-  const price = effectivePriceCents(product);
-  const discount = discountPercent(product);
-  const priceEl = field(li, 'price');
-  if (discount > 0) {
-    const old = field(li, 'old-price');
-    setTextWithSrPrefix(old, 'Preço original: ', formatBRL(product.priceCents));
-    old.hidden = false;
-    const badge = field(li, 'discount');
-    setText(badge, `-${discount}%`);
-    badge.hidden = false;
-    setTextWithSrPrefix(priceEl, 'Preço promocional: ', formatBRL(price));
-  } else {
-    setTextWithSrPrefix(priceEl, 'Preço: ', formatBRL(price));
-  }
+  const hasConfirmedPrice = product.priceStatus === 'CONFIRMED' && Number.isFinite(product.priceCents) && product.priceCents > 0;
+  const isAvailable = product.available === true;
+  const canPurchase = isAvailable && hasConfirmedPrice;
 
-  const inst = computeInstallments(price, installmentRules);
-  setText(field(li, 'installments'), inst ? `ou ${inst.count}x de ${formatBRL(inst.valueCents)} (demonstrativo)` : 'Pagamento à vista (demonstrativo)');
+  const price = hasConfirmedPrice ? effectivePriceCents(product) : null;
+  const discount = hasConfirmedPrice ? discountPercent(product) : 0;
+  const priceEl = field(li, 'price');
+  const oldPriceEl = field(li, 'old-price');
+  const discountBadge = field(li, 'discount');
+  const unavBadge = field(li, 'unavailable');
+  const instEl = field(li, 'installments');
+
+  if (hasConfirmedPrice) {
+    if (discount > 0) {
+      setTextWithSrPrefix(oldPriceEl, 'Preço original: ', formatBRL(product.priceCents));
+      oldPriceEl.hidden = false;
+      setText(discountBadge, `-${discount}%`);
+      discountBadge.hidden = false;
+      setTextWithSrPrefix(priceEl, 'Preço promocional: ', formatBRL(price));
+    } else {
+      if (oldPriceEl) oldPriceEl.hidden = true;
+      if (discountBadge) discountBadge.hidden = true;
+      setTextWithSrPrefix(priceEl, 'Preço: ', formatBRL(price));
+    }
+    const inst = computeInstallments(price, installmentRules);
+    setText(instEl, inst ? `ou ${inst.count}x de ${formatBRL(inst.valueCents)} sem juros` : 'Pagamento à vista');
+  } else {
+    if (oldPriceEl) oldPriceEl.hidden = true;
+    if (discountBadge) discountBadge.hidden = true;
+    setTextWithSrPrefix(priceEl, 'Situação comercial: ', 'Preço sob consulta');
+    setText(instEl, 'Valor sob confirmação comercial');
+  }
 
   const btn = /** @type {HTMLButtonElement} */ (qs('[data-action="add-to-cart"]', li));
   btn.setAttribute('aria-label', `Adicionar ${product.name} à sacola`);
-  if (!product.available) {
+
+  if (canPurchase) {
+    li.classList.remove('is-unavailable');
+    if (unavBadge) unavBadge.hidden = true;
+    btn.disabled = false;
+    setText(qs('.btn__label', btn), 'Adicionar à Sacola');
+    btn.setAttribute('aria-label', `Adicionar ${product.name} à sacola`);
+  } else if (!isAvailable) {
+    // Esgotado / indisponível real no estoque
     li.classList.add('is-unavailable');
-    field(li, 'unavailable').hidden = false;
+    if (unavBadge) {
+      unavBadge.hidden = false;
+      setText(unavBadge, 'Esgotado');
+    }
     btn.disabled = true;
-    setText(qs('.btn__label', btn), 'Indisponível');
-    btn.setAttribute('aria-label', `${product.name} indisponível no momento`);
+    setText(qs('.btn__label', btn), 'Esgotado');
+    btn.setAttribute('aria-label', `${product.name} esgotado no momento`);
+  } else {
+    // Em catálogo / disponível, mas com preço em confirmação (Sob consulta)
+    li.classList.remove('is-unavailable');
+    if (unavBadge) {
+      unavBadge.hidden = false;
+      setText(unavBadge, 'Sob consulta');
+    }
+    btn.disabled = true;
+    setText(qs('.btn__label', btn), 'Sob consulta');
+    btn.setAttribute('aria-label', `${product.name} com preço sob consulta`);
   }
+
+  // Galeria dinâmica de 3 imagens no card
+  const allImages = [product.imageId, ...(product.secondaryImages || [])];
+  const galleryEl = field(li, 'gallery-thumbs');
+  if (galleryEl && allImages.length > 1) {
+    galleryEl.innerHTML = '';
+    allImages.forEach((imgSrc, idx) => {
+      const thumbBtn = document.createElement('button');
+      thumbBtn.type = 'button';
+      thumbBtn.className = `product-card__thumb${idx === 0 ? ' is-active' : ''}`;
+      thumbBtn.setAttribute('role', 'tab');
+      thumbBtn.setAttribute('aria-selected', String(idx === 0));
+      thumbBtn.setAttribute('aria-label', `Ver imagem ${idx + 1} de ${allImages.length} de ${product.name}`);
+
+      const thumbImg = document.createElement('img');
+      thumbImg.src = unsplashUrl(imgSrc, 120, 120);
+      thumbImg.alt = '';
+      thumbImg.loading = 'lazy';
+      thumbImg.width = 44;
+      thumbImg.height = 44;
+      thumbBtn.appendChild(thumbImg);
+
+      const activateImage = (e) => {
+        if (e) {
+          e.stopPropagation();
+        }
+        if (img.getAttribute('src') === imgSrc || img.src.endsWith(imgSrc)) return;
+
+        img.style.opacity = '0.6';
+        img.src = unsplashUrl(imgSrc, 720, 720);
+        img.onload = () => { img.style.opacity = '1'; };
+        setTimeout(() => { img.style.opacity = '1'; }, 200);
+
+        galleryEl.querySelectorAll('.product-card__thumb').forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        thumbBtn.classList.add('is-active');
+        thumbBtn.setAttribute('aria-selected', 'true');
+      };
+
+      thumbBtn.addEventListener('click', activateImage);
+      thumbBtn.addEventListener('mouseenter', activateImage);
+      thumbBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          activateImage(e);
+        }
+      });
+
+      galleryEl.appendChild(thumbBtn);
+    });
+  }
+
   return li;
 }
 
@@ -162,7 +267,10 @@ export function initProductGrid(options) {
       return;
     }
 
-    // 2. Clique em qualquer outra área do card (ou botão ver detalhes) abre o PDP
+    // 2. Clique em miniatura de galeria NÃO deve abrir o PDP
+    if (target.closest('.product-card__thumb')) return;
+
+    // 3. Clique em qualquer outra área do card (ou botão ver detalhes) abre o PDP
     const card = target.closest('[data-product-id]');
     if (card) {
       const productId = /** @type {HTMLElement} */ (card).dataset.productId;
@@ -175,8 +283,9 @@ export function initProductGrid(options) {
   grid.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const target = /** @type {HTMLElement} */ (e.target);
+    if (target.closest('.product-card__thumb') || target.closest('button')) return;
     const card = target.closest('[data-product-id]');
-    if (card && !target.closest('button')) {
+    if (card) {
       e.preventDefault();
       const productId = /** @type {HTMLElement} */ (card).dataset.productId;
       const product = productId ? productsById.get(productId) : null;

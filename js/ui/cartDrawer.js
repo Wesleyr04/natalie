@@ -21,6 +21,9 @@ export function initCartDrawer(handlers) {
   const footer = qs('[data-cart-footer]');
   const unavailableAlert = qs('[data-cart-unavailable]');
   const headingCount = qs('[data-cart-heading-count]');
+  const originalRow = qs('[data-summary-original-row]');
+  const originalEl = qs('[data-summary-original]');
+  const subtotalLabel = qs('[data-summary-subtotal-label]');
   const subtotalEl = qs('[data-summary-subtotal]');
   const savingsRow = qs('[data-summary-savings-row]');
   const savingsEl = qs('[data-summary-savings]');
@@ -163,10 +166,21 @@ export function initCartDrawer(handlers) {
       unavailableAlert.hidden = !totals.hasUnavailable;
       setText(headingCount, isEmpty ? '' : `(${count} ${count === 1 ? 'item' : 'itens'})`);
 
-      setText(subtotalEl, formatBRL(totals.subtotalCents));
-      savingsRow.hidden = totals.savingsCents <= 0;
+      const hasSavings = totals.savingsCents > 0;
+      if (originalRow && originalEl) {
+        originalRow.hidden = !hasSavings;
+        setText(originalEl, formatBRL(totals.originalSubtotalCents));
+      }
+      savingsRow.hidden = !hasSavings;
       setText(savingsEl, `− ${formatBRL(totals.savingsCents)}`);
-      setText(shippingEl, totals.shippingCents === null ? 'A calcular' : formatBRL(totals.shippingCents));
+      if (subtotalLabel) {
+        setText(subtotalLabel, hasSavings ? 'Subtotal com desconto' : 'Subtotal dos itens');
+      }
+      setText(subtotalEl, formatBRL(totals.subtotalCents));
+
+      const isFreeShipping = totals.shippingCents === 0;
+      const shippingLabel = totals.shippingCents === null ? 'Consulte o CEP' : (isFreeShipping ? 'Grátis' : formatBRL(totals.shippingCents));
+      setText(shippingEl, shippingLabel);
       setText(totalEl, formatBRL(totals.totalCents));
       checkoutBtn.disabled = isEmpty || totals.hasUnavailable;
     },

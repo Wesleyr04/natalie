@@ -61,7 +61,7 @@ test('filtros por categoria e busca sem acentos', () => {
   const enf = filterProducts(PRODUCTS, { category: 'enfeites', query: '' }, ALL_CATEGORY_ID);
   assert.ok(enf.length > 0 && enf.every((p) => p.category === 'enfeites'));
   const busca = filterProducts(PRODUCTS, { category: ALL_CATEGORY_ID, query: 'ARVORE' }, ALL_CATEGORY_ID);
-  assert.ok(busca.length >= 2 && busca.every((p) => normalizeText(p.name + p.description).includes('arvore')));
+  assert.ok(busca.length >= 2 && busca.every((p) => normalizeText(`${p.name} ${p.description} ${p.overview ?? ''}`).includes('arvore')));
   assert.equal(filterProducts(PRODUCTS, { category: 'mesa-posta', query: 'luz' }, ALL_CATEGORY_ID).length, 0);
   assert.equal(resolveCategory('invalida', CATEGORIES, ALL_CATEGORY_ID), ALL_CATEGORY_ID);
   assert.equal(resolveCategory('arvores', CATEGORIES, ALL_CATEGORY_ID), 'arvores');

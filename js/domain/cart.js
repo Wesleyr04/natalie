@@ -79,6 +79,7 @@ export function countItems(items) {
  */
 export function computeTotals(items, catalog, shippingCents = null) {
   const lines = [];
+  let originalSubtotalCents = 0;
   let subtotalCents = 0;
   let savingsCents = 0;
   let hasUnavailable = false;
@@ -86,10 +87,13 @@ export function computeTotals(items, catalog, shippingCents = null) {
   for (const item of items) {
     const product = catalog.get(item.productId);
     if (!product) continue;
-    const unitCents = effectivePriceCents(product);
+    const hasConfirmedPrice = Number.isFinite(product.priceCents) && product.priceCents > 0;
+    const available = product.available === true && hasConfirmedPrice;
+    const unitCents = hasConfirmedPrice ? effectivePriceCents(product) : 0;
     const lineCents = unitCents * item.quantity;
-    const available = product.available === true;
+    const originalLineCents = (product.priceCents ?? 0) * item.quantity;
     if (available) {
+      originalSubtotalCents += originalLineCents;
       subtotalCents += lineCents;
       savingsCents += (product.priceCents - unitCents) * item.quantity;
     } else {
@@ -101,6 +105,7 @@ export function computeTotals(items, catalog, shippingCents = null) {
   const shipping = Number.isInteger(shippingCents) && shippingCents >= 0 ? shippingCents : null;
   return Object.freeze({
     lines: Object.freeze(lines),
+    originalSubtotalCents,
     subtotalCents,
     savingsCents,
     shippingCents: shipping,

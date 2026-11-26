@@ -10,8 +10,22 @@
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// Carrega variáveis locais de .env.local se existirem
+if (typeof process.loadEnvFile === 'function') {
+  if (existsSync('.env.local')) {
+    try {
+      process.loadEnvFile('.env.local');
+    } catch {}
+  } else if (existsSync('.env')) {
+    try {
+      process.loadEnvFile('.env');
+    } catch {}
+  }
+}
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 5173);
@@ -50,15 +64,90 @@ function send(res, status, body, type = 'text/plain; charset=utf-8') {
 }
 
 const server = createServer(async (req, res) => {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método não permitido');
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(req.url ?? '/', 'http://localhost');
+  } catch {
+    return send(res, 400, 'Requisição inválida');
+  }
 
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    pathname = decodeURIComponent(parsedUrl.pathname);
   } catch {
     return send(res, 400, 'Requisição inválida');
   }
   if (pathname.includes('\0')) return send(res, 400, 'Requisição inválida');
+
+  // Roteador de API Serverless Local (/api/*)
+  if (pathname.startsWith('/api/')) {
+    res.status = function (code) {
+      res.statusCode = code;
+      return res;
+    };
+    res.json = function (data) {
+      res.writeHead(res.statusCode || 200, {
+        ...SECURITY_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify(data));
+    };
+
+    req.query = Object.fromEntries(parsedUrl.searchParams.entries());
+
+    if (['POST', 'PUT', 'PATCH'].includes(req.method)) {
+      let rawBody = '';
+      req.on('data', (chunk) => {
+        rawBody += chunk;
+        if (rawBody.length > 1e6) {
+          req.destroy();
+        }
+      });
+      await new Promise((resolve) => req.on('end', resolve));
+      try {
+        req.body = rawBody ? JSON.parse(rawBody) : {};
+      } catch {
+        req.body = rawBody;
+      }
+    }
+
+    try {
+      if (pathname === '/api/orders' || pathname === '/api/orders/') {
+        const { default: handler } = await import('./api/orders.js');
+        return await handler(req, res);
+      }
+      const orderIdMatch = pathname.match(/^\/api\/orders\/([A-Za-z0-9_-]+)$/);
+      if (orderIdMatch) {
+        req.query.id = orderIdMatch[1];
+        const { default: handler } = await import('./api/orders/[id].js');
+        return await handler(req, res);
+      }
+      if (pathname === '/api/payments/pix' || pathname === '/api/payments/pix/') {
+        const { default: handler } = await import('./api/payments/pix.js');
+        return await handler(req, res);
+      }
+      if (pathname === '/api/payments/credit-card' || pathname === '/api/payments/credit-card/') {
+        const { default: handler } = await import('./api/payments/credit-card.js');
+        return await handler(req, res);
+      }
+      if (pathname === '/api/webhooks/paguezy' || pathname === '/api/webhooks/paguezy/') {
+        const { default: handler } = await import('./api/webhooks/paguezy.js');
+        return await handler(req, res);
+      }
+      if (pathname === '/api/webhooks/asaas' || pathname === '/api/webhooks/asaas/') {
+        const { default: handler } = await import('./api/webhooks/asaas.js');
+        return await handler(req, res);
+      }
+
+      return res.status(404).json({ ok: false, error: 'Endpoint da API não encontrado.' });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: err.message || 'Erro interno no servidor de desenvolvimento.' });
+    }
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método não permitido');
+
   if (pathname.endsWith('/')) pathname += 'index.html';
 
   const segments = pathname.split('/').filter(Boolean);

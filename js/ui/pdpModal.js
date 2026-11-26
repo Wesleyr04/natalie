@@ -33,6 +33,7 @@ export function initPdpModal(options) {
   const categoryEl = qs('[data-pdp-category]', dialog);
   const titleEl = qs('[data-pdp-title]', dialog);
   const descEl = qs('[data-pdp-desc]', dialog);
+  const overviewEl = qs('[data-pdp-overview]', dialog);
   const currentPriceEl = qs('[data-pdp-current-price]', dialog);
   const oldPriceEl = qs('[data-pdp-old-price]', dialog);
   const installmentsEl = qs('[data-pdp-installments]', dialog);
@@ -45,6 +46,10 @@ export function initPdpModal(options) {
   const valMaterials = qs('[data-spec-val="materials"]', dialog);
   const rowColors = qs('[data-spec-row="colors"]', dialog);
   const valColors = qs('[data-spec-val="colors"]', dialog);
+  const rowPackage = qs('[data-spec-row="package"]', dialog);
+  const valPackage = qs('[data-spec-val="package"]', dialog);
+  const rowUsage = qs('[data-spec-row="usage"]', dialog);
+  const valUsage = qs('[data-spec-val="usage"]', dialog);
 
   // Controles de compra
   const qtyInput = /** @type {HTMLInputElement} */ (qs('[data-pdp-qty-input]', dialog));
@@ -139,10 +144,10 @@ export function initPdpModal(options) {
     currentQuantity = 1;
 
     // Galeria de mídia principal
-    mainImg.src = unsplashUrl(product.imageId, 960, 720);
+    mainImg.src = unsplashUrl(product.imageId, 960, 960);
     mainImg.alt = product.imageAlt || product.name;
 
-    // Miniaturas (apenas se existirem no cadastro real)
+    // Miniaturas (galeria dinâmica de 3 imagens)
     const allImages = [product.imageId, ...(product.secondaryImages || [])];
     if (allImages.length > 1) {
       thumbsContainer.hidden = false;
@@ -151,17 +156,39 @@ export function initPdpModal(options) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `pdp__thumb-btn ${idx === 0 ? 'is-active' : ''}`;
-          btn.setAttribute('aria-label', `Ver foto ${idx + 1} de ${product.name}`);
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(idx === 0));
+          btn.setAttribute('aria-label', `Ver foto ${idx + 1} de ${allImages.length} de ${product.name}`);
           const thumb = document.createElement('img');
-          thumb.src = unsplashUrl(imgId, 160, 120);
+          thumb.src = unsplashUrl(imgId, 160, 160);
           thumb.alt = '';
           thumb.loading = 'lazy';
           btn.append(thumb);
-          btn.addEventListener('click', () => {
-            thumbsContainer.querySelectorAll('.pdp__thumb-btn').forEach((b) => b.classList.remove('is-active'));
+
+          const activateThumb = () => {
+            if (mainImg.getAttribute('src') === imgId || mainImg.src.endsWith(imgId)) return;
+            mainImg.style.opacity = '0.5';
+            mainImg.src = unsplashUrl(imgId, 960, 960);
+            mainImg.onload = () => { mainImg.style.opacity = '1'; };
+            setTimeout(() => { mainImg.style.opacity = '1'; }, 200);
+
+            thumbsContainer.querySelectorAll('.pdp__thumb-btn').forEach((b) => {
+              b.classList.remove('is-active');
+              b.setAttribute('aria-selected', 'false');
+            });
             btn.classList.add('is-active');
-            mainImg.src = unsplashUrl(imgId, 960, 720);
+            btn.setAttribute('aria-selected', 'true');
+          };
+
+          btn.addEventListener('click', activateThumb);
+          btn.addEventListener('mouseenter', activateThumb);
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activateThumb();
+            }
           });
+
           return btn;
         })
       );
@@ -176,28 +203,43 @@ export function initPdpModal(options) {
     setText(titleEl, product.name);
     setText(descEl, product.description);
 
-    // Preços e descontos
-    const price = effectivePriceCents(product);
-    const discount = discountPercent(product);
-    setText(currentPriceEl, formatBRL(price));
-
-    if (discount > 0) {
-      discountBadge.hidden = false;
-      setText(discountBadge, `-${discount}%`);
-      oldPriceEl.hidden = false;
-      setText(oldPriceEl, formatBRL(product.priceCents));
-    } else {
-      discountBadge.hidden = true;
-      oldPriceEl.hidden = true;
+    if (product.overview && overviewEl) {
+      overviewEl.hidden = false;
+      setText(overviewEl, product.overview);
+    } else if (overviewEl) {
+      overviewEl.hidden = true;
+      setText(overviewEl, '');
     }
 
-    // Parcelamento
-    const inst = computeInstallments(price, installmentRules);
-    if (inst) {
-      installmentsEl.hidden = false;
-      setText(installmentsEl, `ou ${inst.count}x de ${formatBRL(inst.valueCents)} sem juros (demonstrativo)`);
+    // Preços e descontos
+    const hasConfirmedPrice = Number.isFinite(product.priceCents) && product.priceCents > 0;
+    const price = hasConfirmedPrice ? effectivePriceCents(product) : null;
+    const discount = hasConfirmedPrice ? discountPercent(product) : 0;
+
+    if (hasConfirmedPrice) {
+      setText(currentPriceEl, formatBRL(price));
+      if (discount > 0) {
+        discountBadge.hidden = false;
+        setText(discountBadge, `-${discount}%`);
+        oldPriceEl.hidden = false;
+        setText(oldPriceEl, formatBRL(product.priceCents));
+      } else {
+        discountBadge.hidden = true;
+        oldPriceEl.hidden = true;
+      }
+      const inst = computeInstallments(price, installmentRules);
+      if (inst) {
+        installmentsEl.hidden = false;
+        setText(installmentsEl, `ou ${inst.count}x de ${formatBRL(inst.valueCents)} sem juros`);
+      } else {
+        installmentsEl.hidden = true;
+      }
     } else {
-      installmentsEl.hidden = true;
+      setText(currentPriceEl, 'Preço sob consulta');
+      discountBadge.hidden = true;
+      oldPriceEl.hidden = true;
+      installmentsEl.hidden = false;
+      setText(installmentsEl, 'Informações comerciais e valor sob confirmação');
     }
 
     // Renderização condicional estrita de especificações
@@ -227,17 +269,42 @@ export function initPdpModal(options) {
       rowColors.hidden = true;
     }
 
+    if (product.packageContents && rowPackage) {
+      rowPackage.hidden = false;
+      setText(valPackage, product.packageContents);
+      hasAnySpec = true;
+    } else if (rowPackage) {
+      rowPackage.hidden = true;
+    }
+
+    if (product.usageRecommendations && rowUsage) {
+      rowUsage.hidden = false;
+      setText(valUsage, product.usageRecommendations);
+      hasAnySpec = true;
+    } else if (rowUsage) {
+      rowUsage.hidden = true;
+    }
+
     specsBox.hidden = !hasAnySpec;
 
     // Disponibilidade
-    if (product.available) {
+    const isAvailable = product.available === true;
+    const canPurchase = isAvailable && hasConfirmedPrice;
+
+    if (canPurchase) {
       unavailableBadge.hidden = true;
       addBtn.disabled = false;
       setText(addBtnLabel, 'Adicionar à Sacola');
+    } else if (!isAvailable) {
+      unavailableBadge.hidden = false;
+      setText(unavailableBadge, 'Esgotado no momento');
+      addBtn.disabled = true;
+      setText(addBtnLabel, 'Esgotado');
     } else {
       unavailableBadge.hidden = false;
+      setText(unavailableBadge, 'Disponível sob consulta');
       addBtn.disabled = true;
-      setText(addBtnLabel, 'Indisponível no momento');
+      setText(addBtnLabel, 'Preço sob consulta');
     }
 
     updateQtyUi();

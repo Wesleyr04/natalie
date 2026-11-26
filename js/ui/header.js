@@ -63,14 +63,14 @@ export function initHeader(handlers) {
   });
 
   // Fecha no redimensionamento para desktop
-  window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => {
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
     if (e.matches) setMenu(false);
   });
 
   // ----- Links do menu de navegação -----
   for (const link of qsa('[data-category]', nav)) {
     link.addEventListener('click', () => {
-      handlers.onCategoryLink(/** @type {HTMLElement} */ (link).dataset.category ?? '');
+      handlers.onCategoryLink(/** @type {HTMLElement} */(link).dataset.category ?? '');
       setMenu(false);
     });
   }
@@ -81,9 +81,12 @@ export function initHeader(handlers) {
     });
   }
 
-  // ----- Busca com debounce seguro -----
+  // ----- Busca com debounce seguro e suporte ao botão X nativo -----
   const emitSearch = debounce(() => handlers.onSearch(input.value), 200);
   input.addEventListener('input', emitSearch);
+  input.addEventListener('search', () => {
+    handlers.onSearch(input.value);
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     handlers.onSearch(input.value);
@@ -95,6 +98,7 @@ export function initHeader(handlers) {
 
   let lastCount = -1;
   return Object.freeze({
+    closeMenu: () => setMenu(false),
     /** @param {number} count */
     setCartCount(count) {
       setText(countEl, count > 99 ? '99+' : count);

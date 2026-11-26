@@ -29,6 +29,7 @@ import { initCheckout } from './ui/checkout.js';
 import { initTheme } from './ui/theme.js';
 import { initLegalModal } from './ui/legalModal.js';
 import { initPdpModal } from './ui/pdpModal.js';
+import { initChatbotWidget } from './ui/chatbotWidget.js';
 
 function bootstrap() {
   const catalog = indexById(PRODUCTS);
@@ -112,6 +113,10 @@ function bootstrap() {
   /** @param {string} raw */
   function setSearch(raw) {
     const query = sanitizeSearchQuery(raw, config.maxSearchLength);
+    // Auto-Reset de Categoria ao Pesquisar (Item 4): busca em todo o catálogo
+    if (query.trim().length > 0 && store.getState().filter.category !== ALL_CATEGORY_ID) {
+      store.dispatch({ type: ActionTypes.FILTER_CATEGORY, category: ALL_CATEGORY_ID });
+    }
     store.dispatch({ type: ActionTypes.FILTER_QUERY, query });
   }
 
@@ -120,6 +125,19 @@ function bootstrap() {
     store.dispatch({ type: ActionTypes.FILTER_QUERY, query: '' });
     header.setSearchValue('');
   }
+
+  function handleGoHome() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    clearFilters();
+    header.closeMenu?.();
+    pdp.close?.();
+    drawer.close?.();
+    legalModal.close?.();
+    chatbot?.close?.();
+  }
+
+  // ----- Interface do Chatbot de Atendimento Determinístico -----
+  const chatbot = initChatbotWidget();
 
   // ----- Interface do PDP Modal -----
   const pdp = initPdpModal({
@@ -167,7 +185,10 @@ function bootstrap() {
       store.dispatch({ type: ActionTypes.CART_SET_QTY, productId, quantity: Math.min(parsed, limits.maxQuantity) });
       drawer.render(getTotals(), countItems(store.getState().cart));
     },
-    onCheckout: (button) => checkout.start(button),
+    onCheckout: (button) => {
+      drawer.close();
+      checkout.start(button);
+    },
   });
 
   const shippingForm = initShippingForm({
@@ -187,6 +208,23 @@ function bootstrap() {
         blocked: totals.hasUnavailable,
       };
     },
+    getState: () => store.getState(),
+    getTotals: () => getTotals(store.getState()),
+    clearCart: () => {
+      store.dispatch({ type: ActionTypes.CART_REPLACE, items: [] });
+      store.dispatch({ type: ActionTypes.SHIPPING_CLEAR });
+    },
+    toast: toaster,
+    catalog,
+  });
+
+  // Listener para navegação da Logo e "Início" (Item 3)
+  document.addEventListener('click', (e) => {
+    const target = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-action="go-home"]'));
+    if (target) {
+      e.preventDefault();
+      handleGoHome();
+    }
   });
 
   // ----- Renderização reativa -----

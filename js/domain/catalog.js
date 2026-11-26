@@ -15,7 +15,9 @@ export function filterProducts(products, filter, allCategoryId) {
   return products.filter((p) => {
     if (filter.category !== allCategoryId && p.category !== filter.category) return false;
     if (terms.length === 0) return true;
-    const haystack = normalizeText(`${p.name} ${p.description}`);
+    const haystack = normalizeText(
+      `${p.name} ${p.description} ${p.category} ${p.dimensions ?? ''} ${p.materials ?? ''} ${p.colors ?? ''} ${p.overview ?? ''} ${p.packageContents ?? ''}`
+    );
     return terms.every((t) => haystack.includes(t));
   });
 }

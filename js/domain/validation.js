@@ -43,10 +43,11 @@ export function clampInt(n, min, max) {
  * @param {string} text
  */
 export function normalizeText(text) {
-  return String(text)
+  return String(text ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/[-_.,/\\()]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

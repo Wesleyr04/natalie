@@ -4,6 +4,9 @@ node_modules/
 # Vercel
 .vercel/
 
+# Dados locais
+.data/
+
 # Variáveis de ambiente e credenciais
 .env
 .env.*
@@ -21,3 +24,9 @@ yarn-error.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Arquivos compactados de backup
+*.rar
+*.zip
+*.tar.gz
+
