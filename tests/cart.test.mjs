@@ -52,14 +52,15 @@ test('removeItem e countItems', () => {
 });
 
 test('computeTotals usa preço do catálogo, ignora inexistentes e indisponíveis', () => {
-  const promo = PRODUCTS.find((p) => p.promoCents !== null && p.available);
-  const unavailable = PRODUCTS.find((p) => !p.available);
+  const promo = { ...PRODUCTS[0], id: 'fixture-promo', priceCents: 12000, promoCents: 9490, available: true };
+  const unavailable = { ...PRODUCTS[1], id: 'fixture-unavail', available: false };
+  const testCatalog = indexById([...PRODUCTS, promo, unavailable]);
   const items = [
     { productId: promo.id, quantity: 2 },
     { productId: unavailable.id, quantity: 1 },
     { productId: 'nao-existe', quantity: 5 },
   ];
-  const t = computeTotals(items, catalog, 1990);
+  const t = computeTotals(items, testCatalog, 1990);
   assert.equal(t.lines.length, 2);
   assert.equal(t.subtotalCents, promo.promoCents * 2);
   assert.equal(t.savingsCents, (promo.priceCents - promo.promoCents) * 2);

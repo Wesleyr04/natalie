@@ -1,10 +1,9 @@
 /**
  * Camada de dados — catálogo oficial de produtos da Nataliê.
  *
- * Auditoria de informações comerciais e técnicas:
- * - Árvores de Natal 1,80 m e 2,10 m: preços e disponibilidade confirmados por dados comerciais preexistentes.
- * - Guirlandas, Iluminação LED e Enfeites: características visuais e técnicas confirmadas pelas referências originais;
- *   preços e estoque pendentes de definição comercial (available: false, priceCents: null).
+ * Precificação comercial completa (Mega Oferta de Natal):
+ * - Todos os 9 produtos do catálogo possuem preço confirmado (priceStatus: 'CONFIRMED')
+ *   e disponibilidade ativa para compra direta (available: true).
  * - Imagens secundárias restritas a fotos que representem efetivamente o mesmo produto.
  */
 
@@ -31,7 +30,7 @@ export const ALL_CATEGORY_ID = 'todos';
  * @property {string} description
  * @property {string} [overview]        Descrição comercial baseada exclusivamente em dados confirmados.
  * @property {string} category
- * @property {number|null} priceCents   Preço "de" (centavos) ou null se pendente de confirmação comercial.
+ * @property {number} priceCents        Preço vigente (centavos).
  * @property {number|null} promoCents   Preço promocional (centavos) ou null.
  * @property {boolean} available        Disponibilidade confirmada na loja.
  * @property {'CONFIRMED'|'PENDING'} priceStatus Status de validação do preço comercial.
@@ -52,8 +51,8 @@ const raw = [
     description: 'Copa volumosa com 850 galhos, folhagem densa (+30% de volume) e base em ferro reforçado.',
     overview: 'Árvore de Natal tradicional com 1,80 m de altura e 850 galhos projetados para proporcionar máxima densidade visual (+30% de folhagem em comparação com modelos convencionais). Acompanha base de ferro articulada reforçada para sustentação estável da árvore e dos ornamentos.',
     category: 'arvores',
-    priceCents: 89990,
-    promoCents: 74990,
+    priceCents: 9490,
+    promoCents: null,
     available: true,
     priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/arv-180-1.jpg',
@@ -74,7 +73,7 @@ const raw = [
     description: 'Formato clássico imponente com 1.150 ramos densos, ideal para ambientes com pé-direito alto.',
     overview: 'Modelo tradicional imponente com 2,10 m de altura e 1.150 ramos densos, ideal para salas amplas, ambientes com pé-direito alto e espaços de destaque. Conta com suporte de ferro articulado com sapatas emborrachadas que oferecem firmeza e proteção ao piso.',
     category: 'arvores',
-    priceCents: 129990,
+    priceCents: 12000,
     promoCents: null,
     available: true,
     priceStatus: 'CONFIRMED',
@@ -96,10 +95,10 @@ const raw = [
     description: 'Ramagem verde clássica de alta densidade sem adornos para recepção ou personalização.',
     overview: 'Guirlanda circular confeccionada com ramagem de pinheiro verde tradicional em formato clássico e densidade uniforme. Apresenta base estruturada e versátil, ideal tanto para uso tradicional minimalista quanto para personalização com laços e complementos.',
     category: 'guirlandas',
-    priceCents: null,
+    priceCents: 4990,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/guir-verde-1.jpg',
     imageAlt: 'Guirlanda natalina de pinheiro verde clássico sem adornos',
     secondaryImages: [
@@ -118,10 +117,10 @@ const raw = [
     description: 'Composição decorada com lanterna central com vela, flores bico-de-papagaio douradas e esferas.',
     overview: 'Guirlanda decorativa de alta composição natalina. Combina lanterna central rústica com vela decorativa, flores bico-de-papagaio (poinsettias) em acabamento aveludado e glitter dourado, esferas natalinas reluzentes (brilhantes e foscas) e laço duplo volumoso estruturado.',
     category: 'guirlandas',
-    priceCents: null,
+    priceCents: 8490,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/guir-luxo-1.jpg',
     imageAlt: 'Guirlanda natalina luxo dourada com lanterna decorativa e flores bico-de-papagaio',
     secondaryImages: [
@@ -140,10 +139,10 @@ const raw = [
     description: '20 metros de extensão com 200 LEDs em luz quente e cabo verde escuro para camuflagem.',
     overview: 'Cordão de luz linear com 20 metros de comprimento e 200 lâmpadas LED em tonalidade branco quente suave. O cabo verde escuro proporciona camuflagem discreta entre os galhos de árvores de Natal e guirlandas, destacando os pontos luminosos.',
     category: 'iluminacao',
-    priceCents: null,
+    priceCents: 3490,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/led-quente-1.jpg',
     imageAlt: 'Cordão de Luz 200 LEDs luz quente de 20 metros',
     secondaryImages: [
@@ -162,10 +161,10 @@ const raw = [
     description: '50 metros contínuos com 500 LEDs de alto brilho em tonalidade branca pura.',
     overview: 'Cordão de luz com 50 metros de extensão contínua equipado com 500 LEDs de luz branca pura de alto brilho. Projetado para decorações de grande porte, como árvores imponentes, sacadas e contornos residenciais.',
     category: 'iluminacao',
-    priceCents: null,
+    priceCents: 5990,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/led-branco-1.jpg',
     imageAlt: 'Cordão de Luz 500 LEDs luz branca pura de 50 metros',
     secondaryImages: [
@@ -184,10 +183,10 @@ const raw = [
     description: '100 metros com 800 LEDs coloridos, 8 modos de iluminação programáveis e proteção IP44.',
     overview: 'Cordão de luz natalino de grande extensão com 100 metros e 800 LEDs multicoloridos. Possui caixa controladora integrada com 8 funções de efeitos luminosos selecionáveis e grau de proteção IP44 resistente a respingos d\'água.',
     category: 'iluminacao',
-    priceCents: null,
+    priceCents: 8990,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/led-multicor-1.jpg',
     imageAlt: 'Cordão de Luz 800 LEDs multicor de 100 metros com 8 funções de iluminação e IP44',
     secondaryImages: [
@@ -206,10 +205,10 @@ const raw = [
     description: 'Figura clássica do Papai Noel em roupa de veludo subindo escada com corda e degraus de madeira.',
     overview: 'Enfeite natalino temático representando o Papai Noel em postura de escalada em escada articulada com corda e degraus de madeira. Veste traje tradicional vermelho de veludo com detalhes felpudos brancos, óculos redondos e saco de presentes verde nas costas.',
     category: 'enfeites',
-    priceCents: null,
+    priceCents: 6990,
     promoCents: null,
-    available: false,
-    priceStatus: 'PENDING',
+    available: true,
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/papainoel-1.jpg',
     imageAlt: 'Papai Noel decorativo com roupa vermelha de veludo subindo escada de corda e madeira',
     secondaryImages: [
@@ -228,10 +227,10 @@ const raw = [
     description: 'Dupla de gnomos artesanais com gorros bordados em vermelho e verde, barbas fartas e pernas suspensas.',
     overview: 'Par de gnomos natalinos de inspiração escandinava (Tomte). O conjunto conta com duas figuras decorativas: uma com gorro e vestimenta vermelha com detalhes bordados de estrela e flocos de neve, e outra em verde musgo festivo. Ambos possuem longas barbas brancas e pernas compridas suspensas para apoio em bordas.',
     category: 'enfeites',
-    priceCents: null,
+    priceCents: 5490,
     promoCents: null,
     available: true,
-    priceStatus: 'PENDING',
+    priceStatus: 'CONFIRMED',
     imageId: '/assets/catalogo/gnomos-1.jpg',
     imageAlt: 'Par de gnomos natalinos escandinavos sentados em vermelho e verde',
     secondaryImages: [

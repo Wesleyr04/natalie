@@ -135,25 +135,31 @@ test('auditoria de integridade visual: imagens secundárias representam exclusiv
   assert.ok(led100.secondaryImages.every((img) => img.includes('led-multicor')));
 });
 
-test('auditoria de integridade comercial: distinção entre estoque, confirmação de preço e compra', () => {
-  // Apenas as árvores possuem preços confirmados por dados comerciais preexistentes e estão liberadas para compra
-  const confirmed = PRODUCTS.filter((p) => p.priceStatus === 'CONFIRMED');
-  assert.deepEqual(confirmed.map((p) => p.id), ['arv-pinheiro-180', 'arv-pinheiro-210']);
-  assert.ok(confirmed.every((p) => p.available === true && p.priceCents > 0));
+test('auditoria de integridade comercial: precificação completa e disponibilidade de todo o catálogo', () => {
+  // Todos os 9 produtos possuem preço confirmado e estão disponíveis para compra direta
+  assert.equal(PRODUCTS.length, 9);
+  assert.ok(PRODUCTS.every((p) => p.priceStatus === 'CONFIRMED'), 'Todos os produtos devem estar com preço confirmado');
+  assert.ok(PRODUCTS.every((p) => p.available === true), 'Todos os produtos devem estar disponíveis para compra');
+  assert.ok(PRODUCTS.every((p) => Number.isInteger(p.priceCents) && p.priceCents > 0), 'Todos os produtos devem ter priceCents positivo');
 
-  // Produtos pendentes possuem priceCents null e não permitem compra por valor nulo
-  const pending = PRODUCTS.filter((p) => p.priceStatus === 'PENDING');
-  assert.equal(pending.length, 7);
-  assert.ok(pending.every((p) => p.priceCents === null && p.promoCents === null));
+  const expectedPrices = {
+    'arv-pinheiro-210': 12000,
+    'arv-pinheiro-180': 9490,
+    'led-800-multicor-100m': 8990,
+    'guir-luxo-dourada': 8490,
+    'dec-papainoel-escada': 6990,
+    'led-500-branco-50m': 5990,
+    'dec-gnomos-par': 5490,
+    'guir-verde-tradicional': 4990,
+    'led-200-quente-20m': 3490,
+  };
 
-  // Preço pendente não é confundido com falta de estoque: produtos disponíveis mantêm available: true
-  const inStockPending = pending.filter((p) => p.available === true);
-  assert.equal(inStockPending.length, 6, '6 produtos estão disponíveis no catálogo sob consulta');
-
-  // Produto efetivamente esgotado
-  const outOfStock = pending.filter((p) => p.available === false);
-  assert.equal(outOfStock.length, 1);
-  assert.equal(outOfStock[0].id, 'dec-papainoel-escada');
+  for (const p of PRODUCTS) {
+    assert.equal(p.priceCents, expectedPrices[p.id], `Preço de ${p.id} deve corresponder à tabela oficial`);
+    if (p.id !== 'arv-pinheiro-210') {
+      assert.ok(p.priceCents <= 9990, `Produto ${p.id} não pode ultrapassar R$ 99,90`);
+    }
+  }
 });
 
 test('hotfix: normalização e busca inteligente em múltiplos campos', () => {

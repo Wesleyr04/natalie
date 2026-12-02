@@ -334,6 +334,16 @@
   letter-spacing: 0.02em;
 }
 .badge--discount { background: var(--burgundy-800); color: #fff; box-shadow: 0 2px 8px rgb(114 28 36 / 0.35); }
+.badge--mega-offer {
+  background: linear-gradient(135deg, var(--burgundy-900), var(--burgundy-800));
+  color: var(--gold-400);
+  border: 1px solid rgb(212 175 55 / 0.55);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 10px rgb(46 8 16 / 0.32);
+}
 .badge--muted { background: rgb(29 26 23 / 0.85); color: #fff; left: auto; right: var(--space-3); backdrop-filter: blur(4px); }
 
 .product-card__body {

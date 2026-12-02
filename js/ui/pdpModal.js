@@ -28,6 +28,7 @@ export function initPdpModal(options) {
   // Elementos do DOM
   const mainImg = /** @type {HTMLImageElement} */ (qs('[data-pdp-main-img]', dialog));
   const thumbsContainer = qs('[data-pdp-thumbs]', dialog);
+  const megaOfferBadge = qs('[data-pdp-mega-offer]', dialog);
   const discountBadge = qs('[data-pdp-discount]', dialog);
   const unavailableBadge = qs('[data-pdp-unavailable]', dialog);
   const categoryEl = qs('[data-pdp-category]', dialog);
@@ -213,6 +214,8 @@ export function initPdpModal(options) {
 
     // Preços e descontos
     const hasConfirmedPrice = Number.isFinite(product.priceCents) && product.priceCents > 0;
+    const isAvailable = product.available === true;
+    const canPurchase = isAvailable && hasConfirmedPrice;
     const price = hasConfirmedPrice ? effectivePriceCents(product) : null;
     const discount = hasConfirmedPrice ? discountPercent(product) : 0;
 
@@ -221,10 +224,12 @@ export function initPdpModal(options) {
       if (discount > 0) {
         discountBadge.hidden = false;
         setText(discountBadge, `-${discount}%`);
+        if (megaOfferBadge) megaOfferBadge.hidden = true;
         oldPriceEl.hidden = false;
         setText(oldPriceEl, formatBRL(product.priceCents));
       } else {
         discountBadge.hidden = true;
+        if (megaOfferBadge) megaOfferBadge.hidden = !canPurchase;
         oldPriceEl.hidden = true;
       }
       const inst = computeInstallments(price, installmentRules);
@@ -232,14 +237,15 @@ export function initPdpModal(options) {
         installmentsEl.hidden = false;
         setText(installmentsEl, `ou ${inst.count}x de ${formatBRL(inst.valueCents)} sem juros`);
       } else {
-        installmentsEl.hidden = true;
+        installmentsEl.hidden = false;
+        setText(installmentsEl, 'Pagamento à vista');
       }
     } else {
-      setText(currentPriceEl, 'Preço sob consulta');
+      setText(currentPriceEl, 'Indisponível');
       discountBadge.hidden = true;
+      if (megaOfferBadge) megaOfferBadge.hidden = true;
       oldPriceEl.hidden = true;
-      installmentsEl.hidden = false;
-      setText(installmentsEl, 'Informações comerciais e valor sob confirmação');
+      installmentsEl.hidden = true;
     }
 
     // Renderização condicional estrita de especificações
@@ -288,23 +294,16 @@ export function initPdpModal(options) {
     specsBox.hidden = !hasAnySpec;
 
     // Disponibilidade
-    const isAvailable = product.available === true;
-    const canPurchase = isAvailable && hasConfirmedPrice;
-
     if (canPurchase) {
       unavailableBadge.hidden = true;
       addBtn.disabled = false;
       setText(addBtnLabel, 'Adicionar à Sacola');
-    } else if (!isAvailable) {
+    } else {
+      if (megaOfferBadge) megaOfferBadge.hidden = true;
       unavailableBadge.hidden = false;
       setText(unavailableBadge, 'Esgotado no momento');
       addBtn.disabled = true;
       setText(addBtnLabel, 'Esgotado');
-    } else {
-      unavailableBadge.hidden = false;
-      setText(unavailableBadge, 'Disponível sob consulta');
-      addBtn.disabled = true;
-      setText(addBtnLabel, 'Preço sob consulta');
     }
 
     updateQtyUi();

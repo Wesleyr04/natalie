@@ -98,8 +98,8 @@ const NODES = {
     categoryTitle: 'Produtos',
     title: 'Os produtos estão disponíveis em estoque?',
     message:
-      'Os produtos com valor comercial confirmado e disponibilidade imediata apresentam o botão "Adicionar à Sacola" ativo na vitrine.\n\n' +
-      'Itens em catálogo com preço sob homologação são identificados com a indicação "Sob consulta", não permitindo compra com valores não confirmados. Peças sem estoque no momento indicam "Esgotado".',
+      'Todos os produtos do catálogo da Nataliê estão disponíveis para compra imediata através do botão "Adicionar à Sacola" na vitrine.\n\n' +
+      'Caso alguma peça fique temporariamente sem estoque, ela é sinalizada diretamente no card com a indicação "Esgotado".',
   },
   'ans-prod-4': {
     id: 'ans-prod-4',

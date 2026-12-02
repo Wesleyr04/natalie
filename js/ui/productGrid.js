@@ -71,6 +71,7 @@ function createCard(product, categoryLabel, installmentRules) {
   const discount = hasConfirmedPrice ? discountPercent(product) : 0;
   const priceEl = field(li, 'price');
   const oldPriceEl = field(li, 'old-price');
+  const megaOfferBadge = field(li, 'mega-offer');
   const discountBadge = field(li, 'discount');
   const unavBadge = field(li, 'unavailable');
   const instEl = field(li, 'installments');
@@ -81,10 +82,12 @@ function createCard(product, categoryLabel, installmentRules) {
       oldPriceEl.hidden = false;
       setText(discountBadge, `-${discount}%`);
       discountBadge.hidden = false;
+      if (megaOfferBadge) megaOfferBadge.hidden = true;
       setTextWithSrPrefix(priceEl, 'Preço promocional: ', formatBRL(price));
     } else {
       if (oldPriceEl) oldPriceEl.hidden = true;
       if (discountBadge) discountBadge.hidden = true;
+      if (megaOfferBadge) megaOfferBadge.hidden = !canPurchase;
       setTextWithSrPrefix(priceEl, 'Preço: ', formatBRL(price));
     }
     const inst = computeInstallments(price, installmentRules);
@@ -92,8 +95,9 @@ function createCard(product, categoryLabel, installmentRules) {
   } else {
     if (oldPriceEl) oldPriceEl.hidden = true;
     if (discountBadge) discountBadge.hidden = true;
-    setTextWithSrPrefix(priceEl, 'Situação comercial: ', 'Preço sob consulta');
-    setText(instEl, 'Valor sob confirmação comercial');
+    if (megaOfferBadge) megaOfferBadge.hidden = true;
+    setTextWithSrPrefix(priceEl, 'Situação comercial: ', 'Indisponível');
+    setText(instEl, '');
   }
 
   const btn = /** @type {HTMLButtonElement} */ (qs('[data-action="add-to-cart"]', li));
@@ -105,9 +109,10 @@ function createCard(product, categoryLabel, installmentRules) {
     btn.disabled = false;
     setText(qs('.btn__label', btn), 'Adicionar à Sacola');
     btn.setAttribute('aria-label', `Adicionar ${product.name} à sacola`);
-  } else if (!isAvailable) {
-    // Esgotado / indisponível real no estoque
+  } else {
+    // Esgotado / indisponível no momento
     li.classList.add('is-unavailable');
+    if (megaOfferBadge) megaOfferBadge.hidden = true;
     if (unavBadge) {
       unavBadge.hidden = false;
       setText(unavBadge, 'Esgotado');
@@ -115,16 +120,6 @@ function createCard(product, categoryLabel, installmentRules) {
     btn.disabled = true;
     setText(qs('.btn__label', btn), 'Esgotado');
     btn.setAttribute('aria-label', `${product.name} esgotado no momento`);
-  } else {
-    // Em catálogo / disponível, mas com preço em confirmação (Sob consulta)
-    li.classList.remove('is-unavailable');
-    if (unavBadge) {
-      unavBadge.hidden = false;
-      setText(unavBadge, 'Sob consulta');
-    }
-    btn.disabled = true;
-    setText(qs('.btn__label', btn), 'Sob consulta');
-    btn.setAttribute('aria-label', `${product.name} com preço sob consulta`);
   }
 
   // Galeria dinâmica de 3 imagens no card
