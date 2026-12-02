@@ -22,10 +22,10 @@ const LEGAL_CONTENTS = Object.freeze({
       <div class="legal__box">
         <h4>Dados Cadastrais da Loja</h4>
         <dl class="legal__dl">
-          <div><dt>Razão Social:</dt><dd>[PENDENTE: Informar Razão Social]</dd></div>
-          <div><dt>CNPJ:</dt><dd>[PENDENTE: Informar CNPJ]</dd></div>
+          <div><dt>Razão Social:</dt><dd>Nataliê</dd></div>
+          <div><dt>CNPJ:</dt><dd>52.440.583/0001-75</dd></div>
           <div><dt>Endereço:</dt><dd>[PENDENTE: Informar Endereço Físico]</dd></div>
-          <div><dt>Atendimento:</dt><dd>[PENDENTE: E-mail de Atendimento]</dd></div>
+          <div><dt>Atendimento:</dt><dd><a href="mailto:natalie.loja@gmail.com">natalie.loja@gmail.com</a> · <a href="tel:+5517988006008">(17) 98800-6008</a></dd></div>
         </dl>
       </div>
     `,
@@ -84,7 +84,7 @@ const LEGAL_CONTENTS = Object.freeze({
 
       <div class="legal__box">
         <p><strong>Encarregado pelo Tratamento de Dados Pessoais (DPO):</strong><br>
-        Canal de Contato: <code>[PENDENTE: E-mail de Contato do Encarregado LGPD]</code></p>
+        Canal de Contato: <a href="mailto:natalie.loja@gmail.com">natalie.loja@gmail.com</a></p>
       </div>
     `,
   }),
@@ -107,7 +107,8 @@ const LEGAL_CONTENTS = Object.freeze({
 
       <div class="legal__box">
         <p><strong>Canal de Atendimento para Pós-Venda:</strong><br>
-        E-mail: <code>[PENDENTE: E-mail de Atendimento]</code><br>
+        E-mail: <a href="mailto:natalie.loja@gmail.com">natalie.loja@gmail.com</a><br>
+        Telefone: <a href="tel:+5517988006008">(17) 98800-6008</a><br>
         Horário: Segunda a sexta-feira, das 9h às 18h</p>
       </div>
     `,
@@ -130,8 +131,8 @@ const LEGAL_CONTENTS = Object.freeze({
 
       <div class="legal__box">
         <p><strong>Identificação da Loja:</strong><br>
-        Razão Social: <code>[PENDENTE: Informar Razão Social]</code><br>
-        CNPJ: <code>[PENDENTE: Informar CNPJ]</code><br>
+        Razão Social: Nataliê<br>
+        CNPJ: 52.440.583/0001-75<br>
         Localidade: <code>[PENDENTE: Informar Endereço Físico]</code></p>
       </div>
     `,
